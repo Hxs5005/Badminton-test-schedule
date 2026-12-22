@@ -501,6 +501,27 @@
   .btn:disabled{opacity:.55;}
   #shareSheet .linkbtn{display:block;margin:6px auto 4px;}
   /* 檢視範圍：入口故意做得不顯眼 */
+  .rowbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:12px 0 4px;padding:0 12px 0 16px;border:0;border-radius:15px;background:rgba(255,255,255,.44);box-shadow:inset 0 0 0 1px rgba(255,255,255,.62);font-size:15px;color:var(--ink);text-align:left;}
+  .rowbtn b{margin-left:auto;font-weight:500;}
+  .rowbtn svg{width:18px;height:18px;color:var(--ink2);}
+  .roles{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;}
+  .roles li{display:grid;gap:2px;padding:10px 15px 11px;border-radius:15px;background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);}
+  .roles b{font-size:15.5px;font-weight:500;color:var(--ink);}
+  .roles span{font-size:13.5px;line-height:1.45;color:var(--ink2);}
+  .roles .on{background:rgba(255,255,255,.84);box-shadow:inset 0 0 0 1.6px var(--ink);}
+  .role-form{display:flex;gap:8px;}
+  .role-form input,.add-code{flex:1;min-width:0;height:48px;border:0;border-radius:15px;padding:0 15px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);font-size:16px;color:var(--ink);}
+  .role-form .btn{padding:0 20px;border-radius:15px;}
+  .code{-webkit-text-security:disc;}                                    /* 遮住輸入的密碼，但不叫出瀏覽器的密碼管理員 */
+  #roleSheet .linkbtn,#keySheet .linkbtn{display:block;margin:4px auto 2px;}
+  #keySheet .field{margin-top:8px;}
+  .day-read{display:grid;gap:9px;margin:6px 0 10px;}
+  .dr-row{display:flex;align-items:center;gap:11px;min-height:46px;padding:0 15px;border-radius:15px;background:rgba(255,255,255,.44);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);font-size:15px;color:var(--ink2);}
+  .dr-row i{flex:none;width:10px;height:24px;border-radius:4px;background:var(--c);}
+  .dr-row b{font-family:var(--num);font-weight:400;font-size:21px;color:var(--ink);}
+  .dr-row span:last-child{margin-left:auto;}
+  .dr-row.grab span:last-child{margin-left:0;}
+  .dr-note{padding:2px 4px;font-size:15px;line-height:1.55;color:var(--ink);}
   .viewopen{display:block;width:100%;min-height:44px;margin:2px 0 -10px;padding:0;border:0;background:none;font-size:12.5px;color:var(--ink2);text-align:center;-webkit-tap-highlight-color:transparent;}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:17px;background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);}
   .seg button{height:42px;border:0;border-radius:13px;background:none;font-size:15.5px;color:var(--ink2);}
@@ -1177,7 +1198,7 @@
   <footer class="foot">
     <p class="store" id="storeInfo"><span class="dot"></span><span id="storeText">—</span></p>
     <div class="foot-end">
-      <span class="ver">v3.5</span>
+      <span class="ver">v3.6</span>
       <button class="linkbtn alert" id="btnClear" type="button">清除本月</button>
     </div>
   </footer>
@@ -1189,6 +1210,8 @@
   <button class="main" id="btnPng" type="button"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11M7.500 10.800 12 15.300l4.500-4.500M5.500 19.500h13"/></svg></span>存成 JPG</button>
   <button id="btnSettings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.200"/><path d="M12 7.300V12l3.200 2"/></svg>時段</button>
   <button id="btnColors" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="9" cy="9.300" r="5"/><circle cx="15" cy="9.300" r="5"/><circle cx="12" cy="14.700" r="5"/></svg>顏色</button>
+  <button id="dockCrew" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.600"/><path d="M5 19.200c.5-3.600 3.300-5.600 7-5.600s6.500 2 7 5.600"/></svg>球員</button>
+  <button id="dockRecap" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.500" width="16" height="13" rx="3.200"/><path d="M10.300 9.300v5.400l4.500-2.700z"/></svg>回顧</button>
 </nav>
 
 <div class="toast" id="status" role="status" aria-live="polite"></div>
@@ -1205,6 +1228,8 @@
     <button class="btn primary" id="dayDone" type="button">完成</button>
   </div>
   <div class="mvp-row" id="dayMvp" hidden></div>
+  <div class="day-read" id="dayRead" hidden></div>
+  <div id="dayEdit">
   <p class="sheet-sub" id="daySub">先選顏色，再點時段</p>
   <div class="swatches" id="daySwatches"></div>
   <div class="slot-grid" id="daySlots"></div>
@@ -1218,6 +1243,7 @@
     <p class="note-hint" id="noteHint" hidden>這天兩組都有，備註只有看全部的人看得到。</p>
   </div>
   <div class="sheet-foot"><button class="linkbtn alert" id="dayClear" type="button">清空這天</button></div>
+  </div>
 </aside>
 
 <aside class="glass sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -1257,19 +1283,57 @@
   <div id="shareOff">
     <p class="share-text">把預約放到雲端，拿到連結的人會看到同一份，也能一起編輯。這支手機目前的預約會一起上傳。</p>
     <div class="field"><input type="url" id="shareUrl" aria-label="資料庫網址或共用連結" placeholder="貼上資料庫網址或共用連結" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div class="field" id="shareCodeBox" hidden><input type="text" class="code" inputmode="numeric" id="shareCode" aria-label="管理員密碼" placeholder="管理員密碼" autocomplete="off" maxlength="12"></div>
     <p class="share-msg" id="shareMsg" role="status"></p>
     <button class="btn primary wide" id="shareStart" type="button">開始共用</button>
-    <button class="linkbtn" id="shareRules" type="button">複製資料庫規則（第一次設定用）</button>
+    <button class="linkbtn" id="shareRules" type="button">設定密碼和資料庫規則（第一次用）</button>
   </div>
   <div id="shareOn" hidden>
     <p class="share-text" id="shareState"></p>
     <button class="btn primary wide" id="shareSend" type="button">傳連結給朋友</button>
     <button class="btn wide" id="shareCopy" type="button">複製連結</button>
     <button class="linkbtn" id="shareAll" type="button" hidden>傳「打開就看全部」的連結</button>
-    <p class="share-text small">拿到連結的人都能看和編輯，不要貼在公開的地方。</p>
+    <p class="share-text small" id="shareWho"></p>
+    <button class="rowbtn" id="roleOpen" type="button"><span>權限</span><b id="roleNow"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.500 6 6 6-6 6"/></svg></button>
     <button class="linkbtn alert" id="shareLeave" type="button">這支手機停止共用</button>
   </div>
   <button class="viewopen" id="viewOpen" type="button">檢視範圍：一般</button>
+</aside>
+
+<aside class="glass sheet" id="roleSheet" role="dialog" aria-modal="true" aria-labelledby="roleTitle">
+  <span class="grip"></span>
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="roleTitle">權限</h2>
+    <button class="btn primary" id="roleDone" type="button">完成</button>
+  </div>
+  <ul class="roles" id="roleList">
+    <li data-role="a"><b>管理員</b><span>全部都能改</span></li>
+    <li data-role="e"><b>編輯者</b><span>能改場次、時段、顏色和球員</span></li>
+    <li data-role="v"><b>檢視者</b><span>只能改球員和投 MVP，不用密碼</span></li>
+  </ul>
+  <p class="share-text small" id="roleNone" hidden>還沒設定密碼，現在拿到連結的人都能改。</p>
+  <form class="role-form" id="roleForm">
+    <input type="text" class="code" inputmode="numeric" id="roleCode" aria-label="密碼" placeholder="輸入密碼" autocomplete="off" maxlength="12">
+    <button class="btn primary" id="roleGo" type="submit">確定</button>
+  </form>
+  <p class="share-msg" id="roleMsg" role="status"></p>
+  <button class="linkbtn" id="roleKeys" type="button">更改密碼</button>
+  <button class="linkbtn alert" id="roleOut" type="button">這支手機改回檢視者</button>
+</aside>
+
+<aside class="glass sheet" id="keySheet" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+  <span class="grip"></span>
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="keyTitle">設定密碼</h2>
+    <button class="btn primary" id="keyDone" type="button">完成</button>
+  </div>
+  <p class="share-text">密碼只放在 Firebase 規則裡，不在網頁裡。</p>
+  <div class="field"><input type="text" inputmode="numeric" id="keyA" aria-label="管理員密碼" placeholder="管理員密碼，4 到 12 個數字" autocomplete="off" maxlength="12"></div>
+  <div class="field"><input type="text" inputmode="numeric" id="keyE" aria-label="編輯者密碼" placeholder="編輯者密碼，4 到 12 個數字" autocomplete="off" maxlength="12"></div>
+  <p class="share-msg" id="keyMsg" role="status"></p>
+  <button class="btn primary wide" id="keyCopy" type="button">複製規則</button>
+  <p class="share-text small">接著打開 Firebase 主控台的 Realtime Database，切到「規則」，把裡面的字全部換成剛複製的內容，按「發布」。</p>
+  <button class="linkbtn" id="keyOpen" type="button" hidden>改成不用密碼</button>
 </aside>
 
 <aside class="glass sheet" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="viewTitle">
@@ -1670,7 +1734,8 @@ var Player = (function(){
    "hero","grabCard","agenda","agendaList","agendaTitle","agendaCount","fold","folded","doneList","dockCal","dockList",
    "btnShare","shareSheet","shareTitle","shareOff","shareOn","shareUrl","shareMsg","shareStart","shareRules","shareState","shareSend","shareCopy","shareLeave",
    "crew","crewRow","crewEmpty","crewEdit","crewStart","crewSheet","crewList","newName","newNo","addPlayer","voteSheet","voteTitle","voteSub","voteList","voteFoot","dayMvp","btnRecap","cardView","cardStage",
-   "viewOpen","shareAll","viewSheet","viewSeg","viewNote","viewMore","viewCount","veilColors","veilCrew","veilCrewBox","pickSheet","pickText","noteField","noteHint"]
+   "viewOpen","shareAll","viewSheet","viewSeg","viewNote","viewMore","viewCount","veilColors","veilCrew","veilCrewBox","pickSheet","pickText","noteField","noteHint",
+   "dayEdit","dayRead","dockCrew","dockRecap","shareWho","shareCode","shareCodeBox","roleOpen","roleNow","roleSheet","roleList","roleNone","roleForm","roleCode","roleGo","roleMsg","roleOut","roleKeys","keySheet","keyA","keyE","keyCopy","keyMsg","keyOpen"]
     .forEach(function(id){ el[id] = document.getElementById(id); });
 
   /* ---------- helpers ---------- */
@@ -2034,6 +2099,90 @@ var Player = (function(){
       ["catch"](function(){ setStatus("儲存失敗，可能是瀏覽器空間已滿"); });
   }
 
+  /* ---------- 權限 ----------
+     管理員：全部都能改，包含檢視範圍。編輯者：除了檢視範圍以外都能改。檢視者：只能改球員和投 MVP，不用密碼。
+     沒有共用、或資料庫還沒設密碼的時候，都當成管理員。真正擋下寫入的是資料庫的規則，這裡只決定畫面上出現什麼。 */
+  var ROLE_NAME = { a:"管理員", e:"編輯者", v:"檢視者" };
+  function role(){ return Cloud.on() ? Cloud.role() : "a"; }
+  function can(what){ var r = role(); return what === "view" ? r === "a" : r !== "v"; }              // edit：場次、時段、顏色；view：檢視範圍
+
+  function applyRole(){
+    var edit = can("edit");
+    ["btnSettings", "btnColors", "btnClear"].forEach(function(id){ document.getElementById(id).hidden = !edit; });
+    el.dockCrew.hidden = el.dockRecap.hidden = edit;
+    if (!edit && (el.setSheet.classList.contains("open") || el.colorSheet.classList.contains("open") || el.confirmSheet.classList.contains("open"))) closeSheets();
+    if (!can("view") && el.viewSheet.classList.contains("open")) closeSheets();
+    if (!can("view") && el.keySheet.classList.contains("open")) openRole();                             // 規則生效了，接著輸入密碼
+  }
+
+  // 檢視者點開的那天：只看不改
+  function renderDayRead(rec){
+    var box = el.dayRead; box.innerHTML = "";
+    segmentsOf(rec).forEach(function(sg){
+      var row = mk("p", "dr-row"), dot = mk("i"); dot.style.setProperty("--c", COLORS[sg.ci]);
+      row.appendChild(dot); row.appendChild(mk("b", null, sg.startT + "–" + sg.endT)); row.appendChild(mk("span", null, state.colorLabels[sg.ci] || "")); box.appendChild(row);
+    });
+    if (rec.g){ var g = mk("p", "dr-row grab"); g.appendChild(boltEl()); g.appendChild(mk("span", null, "搶場地")); box.appendChild(g); }
+    if (rec.n) box.appendChild(mk("p", "dr-note", rec.n));
+  }
+
+  /* ----- 權限面板 ----- */
+  var wrong = 0, coolUntil = 0;
+  function roleMsg(t, bad){ el.roleMsg.textContent = t || ""; el.roleMsg.className = "share-msg" + (bad ? " bad" : ""); }
+  function openRole(){ closeSheets(); el.roleCode.value = ""; roleMsg(""); renderRole(); openSheet(el.roleSheet); Cloud.checkLock(); }
+  function renderRole(){
+    if (!el.roleSheet) return;
+    var r = role(), set = Cloud.locked() !== false;
+    Array.prototype.forEach.call(el.roleList.children, function(li){ li.classList.toggle("on", set && li.getAttribute("data-role") === r); });
+    el.roleNone.hidden = set;
+    el.roleForm.hidden = !set || r === "a";
+    el.roleOut.hidden = !set || r === "v";
+    el.roleKeys.hidden = !(r === "a");
+    el.roleKeys.textContent = set ? "更改密碼" : "設定密碼";
+    el.roleKeys.className = set ? "linkbtn" : "btn primary wide";
+  }
+  function submitRole(){
+    var code = el.roleCode.value.trim(), left = Math.ceil((coolUntil - Date.now()) / 1000);
+    if (!code){ roleMsg("先輸入密碼", true); return; }
+    if (left > 0){ roleMsg("錯太多次，" + left + " 秒後再試", true); return; }
+    if (!/^\d+$/.test(code)){ roleMsg("密碼只有數字", true); return; }
+    el.roleGo.disabled = true; roleMsg("確認中…");
+    Cloud.login(code).then(function(r){
+      el.roleGo.disabled = false;
+      if (!r){ if (++wrong >= 5){ wrong = 0; coolUntil = Date.now() + 60000; } roleMsg("密碼不對", true); el.roleCode.select(); return; }
+      wrong = 0; el.roleCode.value = ""; el.roleCode.blur(); roleMsg("這支手機會記住，下次不用再輸入。"); renderRole(); setStatus("現在是" + ROLE_NAME[r]);
+      var li = el.roleList.querySelector('[data-role="' + r + '"]'); if (li) Stage.smash(li, "#D9C79A");
+    })["catch"](function(){ el.roleGo.disabled = false; roleMsg("現在連不上資料庫，等有網路再試。", true); });
+  }
+  function leaveRole(){
+    if (Cloud.pending()){ roleMsg("還有修改沒傳完，等一下再切換。", true); return; }
+    Cloud.logout(); roleMsg(""); renderRole();
+  }
+
+  /* ----- 設定密碼：把密碼填進規則，複製後貼到 Firebase ----- */
+  function keyMsg(t, bad){ el.keyMsg.textContent = t || ""; el.keyMsg.className = "share-msg" + (bad ? " bad" : ""); }
+  function openKeys(){ closeSheets(); el.keyA.value = el.keyE.value = ""; keyMsg(""); renderKeys(); openSheet(el.keySheet); }
+  function renderKeys(){ el.keyOpen.hidden = Cloud.locked() !== true; }
+  function copyOpen(){ keyMsg("規則已複製。貼上、發布之後，拿到連結的人都能改。"); copyText(OPEN_RULES, "規則已複製"); }
+  function copyKeys(){
+    var a = el.keyA.value.trim(), e = el.keyE.value.trim();
+    if (!/^\d{4,12}$/.test(a) || !/^\d{4,12}$/.test(e)){ keyMsg("兩組密碼都要 4 到 12 個數字", true); return; }
+    if (a === e){ keyMsg("兩組密碼不能一樣", true); return; }
+    keyMsg("規則已複製。到 Firebase 貼上、發布，再回到這一頁。");
+    copyText(rulesText(a, e), "規則已複製");
+  }
+  function bindRole(){
+    el.roleOpen.addEventListener("click", openRole);
+    el.roleList.addEventListener("click", function(e){ var li = e.target.closest ? e.target.closest("li") : null; if (li && li.getAttribute("data-role") !== "v" && !el.roleForm.hidden) el.roleCode.focus(); });
+    el.roleForm.addEventListener("submit", function(ev){ ev.preventDefault(); submitRole(); });
+    el.roleOut.addEventListener("click", leaveRole);
+    el.roleKeys.addEventListener("click", openKeys);
+    el.keyCopy.addEventListener("click", copyKeys);
+    el.keyOpen.addEventListener("click", copyOpen);
+    el.dockCrew.addEventListener("click", openCrew);
+    el.dockRecap.addEventListener("click", function(){ openRecap(state.y, state.m); });
+  }
+
   /* ---------- 檢視範圍：一般／全部 ----------
      有些顏色、球員可以設成「一般畫面不顯示」。畫面上的每一處（月曆、下一場、統計、MVP、回顧、圖片）
      都只讀 state.months、state.players、state.votes，這三個永遠只放目前看得到的內容，所以不會有漏掉的地方。
@@ -2042,10 +2191,15 @@ var Player = (function(){
   var ALL_KEY = "bmt:all", HIDE_MARK = "⊘";                         // 雲端的顏色名稱前面加這個字元，代表一般畫面不顯示（Firebase 不收控制字元，所以用一般字元）
   var ICON_VEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4l16 16M9.9 5.800A9.600 9.600 0 0 1 12 5.600c5 0 8.200 4.200 9.200 6.400a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.800 12c1 2.200 4.200 6.400 9.200 6.400 1.700 0 3.200-.5 4.500-1.200M10 10.100a2.700 2.700 0 0 0 3.800 3.800"/></svg>';
   var ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.800 12c1-2.200 4.200-6.400 9.200-6.400s8.200 4.200 9.200 6.400c-1 2.200-4.200 6.400-9.200 6.400S3.800 14.200 2.800 12z"/><circle cx="12" cy="12" r="2.700"/></svg>';
-  var full = { months:{}, players:{}, votes:{} }, showAll = lsGet(ALL_KEY) === "1";
+  var full = { months:{}, players:{}, votes:{} }, showAll = false, forceView = null;
   state.hide = [];                                                  // 一般畫面不顯示的顏色（第幾個）
 
   function cleanHide(a){ return Array.isArray(a) ? a.filter(function(x, i){ return x >= 0 && x < COLORS.length && x % 1 === 0 && a.indexOf(x) === i; }).slice(0, COLORS.length - 1) : []; }
+  // 這支手機看不看得到全部：管理員自己切換；其他人只有從「打開就看全部」的連結進來才看得到，而且不能改
+  function syncShowAll(){
+    var given = Cloud.on() && lsGet(ALL_KEY + ":" + Cloud.id8()) === "1";
+    showAll = forceView !== null ? forceView : given || (can("view") && lsGet(ALL_KEY) === "1");
+  }
   function hiddenColor(i){ return state.hide.indexOf(i) > -1; }
   function veiled(){ return !showAll && state.hide.length > 0; }
   function shownColor(i){ return !veiled() || !hiddenColor(i); }
@@ -2059,12 +2213,17 @@ var Player = (function(){
 
   /* ----- 場次 ----- */
   function hiddenSlots(rec){ return ((rec && rec.s) || []).filter(function(t){ return hiddenColor(colorOf(rec, t)); }); }
-  // 完整的一天 → 一般畫面看得到的部分。沒有看得到的時段，就整天當成空的（備註、搶場地標記也不出現）
+  // 搶場地，和沒有場次、只寫備註的日子，分不出是哪一組的，一般畫面都不顯示。
+  // 例外是編輯者：他不能切到「全部」，看不到就沒辦法標，所以沒有藏時段的日子會給他看（存成圖片時還是不放）
+  function seesMarks(){ return forceView === null && role() === "e"; }
+  // 完整的一天 → 一般畫面看得到的部分，沒有就是 null。有藏時段的那天，備註也不顯示
   function dayView(rec){
-    var hid = hiddenSlots(rec), s = ((rec && rec.s) || []).filter(function(t){ return hid.indexOf(t) < 0; }), c = {};
-    if (!s.length) return null;
+    var hid = hiddenSlots(rec), s = ((rec && rec.s) || []).filter(function(t){ return hid.indexOf(t) < 0; }), c = {}, more = !hid.length && seesMarks();
+    if (!s.length && !(more && rec && (rec.g || rec.n))) return null;
     s.forEach(function(t){ c[t] = colorOf(rec, t); });
-    return { s:s, c:c, n: hid.length ? "" : rec.n || "" };          // 兩組都有的那天，備註分不出是寫給誰的，一般畫面不顯示
+    var r = { s:s, c:c, n: hid.length ? "" : rec.n || "" };
+    if (more && rec.g) r.g = true;
+    return r;
   }
   function monthView(days){
     if (!veiled()) return days;
@@ -2072,9 +2231,10 @@ var Player = (function(){
     Object.keys(days).forEach(function(d){ var r = dayView(days[d]); if (r) out[d] = r; });
     return out;
   }
-  // 在一般畫面改過的一天，併回完整內容
+  // 在一般畫面改過的一天，併回完整內容：看不到的時段、備註、搶場地標記，原封不動
   function dayMerge(old, now){
     var hid = hiddenSlots(old), r = { s:[], c:{}, n:"" }, was = old ? dayView(old) : null, typed = (now && now.n) || "";
+    if (!hid.length && seesMarks()) return now && !isEmptyRec(now) ? now : null;                       // 編輯者看得到這天的全部
     hid.forEach(function(t){ r.s.push(t); r.c[t] = colorOf(old, t); });
     ((now && now.s) || []).forEach(function(t){ if (hid.indexOf(t) < 0){ r.s.push(t); r.c[t] = colorOf(now, t); } });
     r.s = sortTimes(r.s);
@@ -2117,6 +2277,7 @@ var Player = (function(){
   // 重新整理「目前看得到的內容」
   function project(){
     if (Cloud.on()){ Cloud.refresh(); return; }
+    syncShowAll();
     Object.keys(full.months).forEach(function(k){ state.months[k] = monthView(full.months[k]); });
     projectFun();
   }
@@ -2124,18 +2285,21 @@ var Player = (function(){
 
   /* ----- 切換與設定 ----- */
   function setShowAll(on){
+    if (!can("view")) return;
     flushPending();
-    showAll = !!on; lsSet(ALL_KEY, on ? "1" : null);
+    lsSet(ALL_KEY, on ? "1" : null);
+    if (!on && Cloud.on()) lsSet(ALL_KEY + ":" + Cloud.id8(), null);
     reproject(); renderView();
   }
   function setHidden(i, on){
+    if (!can("view")) return;
     if (on && state.hide.length >= COLORS.length - 1){ setStatus("至少要留一個顏色在一般畫面"); return; }
     flushPending();
     state.hide = cleanHide(on ? state.hide.concat([i]) : state.hide.filter(function(x){ return x !== i; }));
     saveSettings(); reproject(); renderView();
   }
   function setPlayerHidden(id, on){
-    var p = full.players[id]; if (!p) return;
+    var p = full.players[id]; if (!p || !can("view")) return;
     if (on) p.x = true; else delete p.x;
     saveFun([["m/" + CREW_NODE + "/d" + id + "/t0003", on ? 1 : null]]);
     reproject(); renderView();
@@ -2147,7 +2311,7 @@ var Player = (function(){
     Object.keys(days).forEach(function(d){
       var rec = days[d], v = dayView(rec);
       if (rec.s && rec.s.length) r.all++;
-      if (v) r.see++;
+      if (v && v.s.length) r.see++;
       if (!v || v.s.length !== rec.s.length || rec.g || v.n !== (rec.n || "")) r.differ = true;
     });
     return r;
@@ -2180,10 +2344,9 @@ var Player = (function(){
     exportImage();
   }
   function exportAs(all){
-    var keep = showAll;
     closeSheets();
-    showAll = all; project();
-    try { exportImage(); } finally { showAll = keep; project(); }
+    forceView = all; project();
+    try { exportImage(); } finally { forceView = null; project(); }
   }
 
   /* ---------- 雲端共用 ----------
@@ -2193,7 +2356,10 @@ var Player = (function(){
   // 想讓原本的網址一打開就是共用版：把共用連結貼進下面的引號裡
   var DEFAULT_LINK = "";
   var CLOUD_KEY = "bmt:cloud";
-  var CLOUD_RULES = "{\n  \"rules\": {\n    \"boards\": {\n      \"$id\": {\n        \".read\": \"$id.matches(/^[0-9A-Za-z]{22}$/)\",\n        \".write\": \"$id.matches(/^[0-9A-Za-z]{22}$/) && newData.child('v').exists()\",\n        \"v\": { \".validate\": \"newData.isNumber()\" },\n        \"set\": {\n          \"slots\": { \".validate\": \"newData.isString() && newData.val().length < 400\" },\n          \"$c\": { \".validate\": \"$c.matches(/^c[0-3]$/) && newData.isString() && newData.val().length < 60\" }\n        },\n        \"m\": {\n          \"$month\": {\n            \".validate\": \"$month.matches(/^20[0-9][0-9]-[01][0-9]$/)\",\n            \"$day\": {\n              \".validate\": \"$day.matches(/^d[0-9]{1,2}$/)\",\n              \"n\": { \".validate\": \"newData.isString() && newData.val().length < 120\" },\n              \"g\": { \".validate\": \"newData.isBoolean()\" },\n              \"$t\": { \".validate\": \"$t.matches(/^t[0-9]{4}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 3\" }\n            }\n          }\n        },\n        \"$other\": { \".validate\": false }\n      }\n    }\n  }\n}";
+  // 資料庫規則的樣板。密碼不寫在這個檔案裡（網頁原始碼是公開的），複製規則時才填進去
+  var CLOUD_RULES = "{\"rules\":{\"keys\":{\"on\":{\".read\":true},\"$id\":{\"a\":{\"$k\":{\".write\":\"$k === '@A@'\",\".validate\":\"newData.isNumber()\"}},\"e\":{\"$k\":{\".write\":\"$k === '@E@'\",\".validate\":\"newData.isNumber()\"}}}},\"boards\":{\"$id\":{\".read\":\"$id.matches(/^[0-9A-Za-z]{22}$/)\",\".write\":\"$id.matches(/^[0-9A-Za-z]{22}$/) && newData.child('v').exists() && newData.parent().parent().child('keys/' + $id + '/a/@A@').val() !== root.child('keys/' + $id + '/a/@A@').val()\",\"v\":{\".validate\":\"newData.isNumber()\"},\"set\":{\".write\":\"newData.parent().parent().parent().child('keys/' + $id + '/e/@E@').val() !== root.child('keys/' + $id + '/e/@E@').val()\",\"slots\":{\".validate\":\"newData.isString() && newData.val().length < 400\"},\"$c\":{\".validate\":\"$c.matches(/^c[0-3]$/) && newData.isString() && newData.val().length < 60\"}},\"m\":{\"$month\":{\".write\":\"$month.matches(/^20[0-4][0-9]-[01][0-9]$/) && $month !== '2000-00' && newData.parent().parent().parent().parent().child('keys/' + $id + '/e/@E@').val() !== root.child('keys/' + $id + '/e/@E@').val()\",\".validate\":\"$month.matches(/^20[0-9][0-9]-[01][0-9]$/)\",\"$day\":{\".validate\":\"$day.matches(/^d[0-9]{1,2}$/)\",\"n\":{\".write\":\"$month === '2000-00'\",\".validate\":\"newData.isString() && newData.val().length < 120\"},\"g\":{\".write\":\"$month === '2000-00'\",\".validate\":\"newData.isBoolean()\"},\"$t\":{\".write\":\"$month === '2000-00' || $month.matches(/^20[5-9][0-9]-[01][0-9]$/)\",\".validate\":\"$t.matches(/^t[0-9]{4}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 3\"}}}},\"$other\":{\".validate\":false}}}}}";
+  var OPEN_RULES = "{\"rules\":{\"boards\":{\"$id\":{\".read\":\"$id.matches(/^[0-9A-Za-z]{22}$/)\",\".write\":\"$id.matches(/^[0-9A-Za-z]{22}$/) && newData.child('v').exists()\",\"v\":{\".validate\":\"newData.isNumber()\"},\"set\":{\"slots\":{\".validate\":\"newData.isString() && newData.val().length < 400\"},\"$c\":{\".validate\":\"$c.matches(/^c[0-3]$/) && newData.isString() && newData.val().length < 60\"}},\"m\":{\"$month\":{\".validate\":\"$month.matches(/^20[0-9][0-9]-[01][0-9]$/)\",\"$day\":{\".validate\":\"$day.matches(/^d[0-9]{1,2}$/)\",\"n\":{\".validate\":\"newData.isString() && newData.val().length < 120\"},\"g\":{\".validate\":\"newData.isBoolean()\"},\"$t\":{\".validate\":\"$t.matches(/^t[0-9]{4}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 3\"}}}},\"$other\":{\".validate\":false}}}}}";                                   // 不用密碼的版本
+  function rulesText(a, e){ return CLOUD_RULES.split("@A@").join(a).split("@E@").join(e); }
 
   var Cloud = (function(){
     var cfg = null, tree = null, ready = false, out = {}, sending = null, es = null;
@@ -2208,7 +2374,69 @@ var Player = (function(){
     }
     function parse(s, d){ try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
     function key(name){ return CLOUD_KEY + ":" + cfg.id.slice(0, 8) + ":" + name; }
-    function base(c, path){ return "https://" + c.h + (c.h.indexOf(".") < 0 ? ".firebaseio.com" : ".firebasedatabase.app") + "/boards/" + c.id + (path ? "/" + path : "") + ".json"; }
+    function rootUrl(c, path){ return "https://" + c.h + (c.h.indexOf(".") < 0 ? ".firebaseio.com" : ".firebasedatabase.app") + "/" + path + ".json"; }
+    function base(c, path){ return rootUrl(c, "boards/" + c.id + (path ? "/" + path : "")); }
+
+    /* ----- 權限：a 管理員、e 編輯者、v 檢視者 -----
+       規則有設密碼的話，改場次、時段、顏色都要密碼；球員和 MVP 票誰都能改。
+       密碼對不對由資料庫判斷：每次寫入都同時改 keys/<這份表>/<a 或 e>/<密碼> 這個位置的數字，
+       規則看到它有變才放行。不知道密碼的人改不到那個位置，也讀不到它。 */
+    var lock = null, who = null, proved = false, lockAt = 0;          // lock：null 還不知道、true 有密碼、false 沒設
+    function role(){ return !cfg || lock === false ? "a" : who ? who.r : "v"; }
+    function nonce(){ return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
+    function keyPath(c, w){ return "keys/" + c.id + "/" + w.r + "/" + w.c; }
+    function openPath(p){ return /^m\/(2000-00|20[5-9]\d-\d\d)\//.test(p); }
+    function sendable(p){ return role() !== "v" || openPath(p); }
+    function stuck(){ return Object.keys(out).filter(function(p){ return !sendable(p); }).length; }
+    function denied(r){ return r.status === 401 || r.status === 403; }
+    function setWho(w){ who = w; ls(key("role"), w ? JSON.stringify(w) : null); }
+    function roleChanged(){ var before = ready ? effective() : null; if (ready) toState(); applyRole(); render(); renderNotices(); renderShare(); refreshSheets(); if (before) settle(); flush(); }
+    // 這個資料庫有沒有設密碼：我們的規則讓 keys/on 讀得到、keys/off 讀不到
+    function probe(c){
+      return fetch(rootUrl(c, "keys/on"), { cache: "no-store" }).then(function(r){
+        if (!r.ok) return denied(r) ? false : null;
+        return fetch(rootUrl(c, "keys/off"), { cache: "no-store" }).then(function(q){ return denied(q) ? true : q.ok ? false : null; });
+      });
+    }
+    function checkLock(){
+      var c = cfg;
+      if (!c) return Promise.resolve(null);
+      lockAt = Date.now();
+      return probe(c).then(function(v){
+        if (c !== cfg || v === null) return lock;
+        if (v !== lock){ lock = v; ls(key("lock"), v ? "1" : "0"); roleChanged(); }
+        if (!lock || !who || proved) return lock;
+        var w = who;
+        return prove(c, w).then(function(ok){                            // 記住的密碼還能不能用
+          if (c !== cfg || who !== w) return lock;
+          if (ok) proved = true; else lostRole();
+          return lock;
+        });
+      })["catch"](function(){ return lock; });
+    }
+    function lostRole(){ setWho(null); proved = false; roleChanged(); setStatus("密碼已經換過，請重新輸入"); }
+    // 密碼對的話，這個位置寫得進去
+    function prove(c, w){
+      return fetch(rootUrl(c, keyPath(c, w)) + "?print=silent", { method: "PUT", body: String(nonce()) }).then(function(r){
+        if (r.ok) return true;
+        if (denied(r)) return false;
+        throw { code: r.status };
+      });
+    }
+    function login(code){
+      var c = cfg, a = { r: "a", c: code }, e = { r: "e", c: code };
+      return prove(c, a).then(function(ok){ return ok ? a : prove(c, e).then(function(ok2){ return ok2 ? e : null; }); }).then(function(w){
+        if (w && c === cfg){ setWho(w); proved = true; roleChanged(); }
+        return w ? w.r : null;
+      });
+    }
+    function logout(){ setWho(null); proved = false; roleChanged(); }
+    // 沒有密碼、存不出去的修改：放棄
+    function dropStuck(){
+      var before = effective();
+      Object.keys(out).forEach(function(p){ if (!sendable(p)) delete out[p]; });
+      saveOut(); settle(); changed(before); renderNotices();
+    }
 
     /* ----- 網址 ----- */
     // 資料庫網址 → 名稱（新加坡、比利時的網址多一段地區）
@@ -2224,9 +2452,15 @@ var Player = (function(){
       return m ? { h: m[1].toLowerCase(), id: m[2] } : null;
     }
     function hashOf(c){ return "#b=" + c.h + "/" + c.id; }
-    // all：打開就看全部（檢視範圍）
-    function link(all){ return String(location.href).split("#")[0] + hashOf(cfg) + (all === true ? "&v=2" : ""); }
-    function wantsAll(){ return /#b=[^&#]+&v=2\b/.test(location.hash); }
+    // all：打開就看全部（檢視範圍）。後面的代碼由表的代號算出來，不是隨便加個字就行
+    function link(all){ return String(location.href).split("#")[0] + hashOf(cfg) + (all === true ? "&v=" + allCode(cfg.id) : ""); }
+    function wantsAll(c){ var m = /#b=[^&#]+&v=([0-9a-z]+)/.exec(location.hash); return !!(m && c && m[1] === allCode(c.id)); }
+    function allCode(id){
+      var a = 0xdeadbeef, b = 0x41c6ce57, s = "all:" + id, i, ch;
+      for (i = 0; i < s.length; i++){ ch = s.charCodeAt(i); a = Math.imul(a ^ ch, 2654435761); b = Math.imul(b ^ ch, 1597334677); }
+      a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+      return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+    }
     function newId(){
       var abc = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", s = "", b = new Uint8Array(64), i;
       while (s.length < 22){
@@ -2299,6 +2533,7 @@ var Player = (function(){
     // 雲端內容 → 畫面用的資料
     function toState(){
       var eff = effective(), months = {}, set = isObj(eff.set) ? eff.set : {};
+      syncShowAll();
       labelsIn(set);
       Object.keys(isObj(eff.m) ? eff.m : {}).forEach(function(k){ if (/^20[0-4]\d-(0[1-9]|1[0-2])$/.test(k)) months[k] = monthView(monthOf(eff, k)); });      // 其他的是球員名單和選票
       nearMonths().concat([[state.y, state.m]]).forEach(function(p){ var k = monthKey(p[0], p[1]); if (!months[k]) months[k] = {}; });
@@ -2316,7 +2551,7 @@ var Player = (function(){
     }
     function pending(){ return Object.keys(out).length; }
     function fresh(){ return !!beat && Date.now() - beat < 80000; }
-    function settle(){ if (st !== "denied" && st !== "missing") setSt(pending() ? (fresh() ? "saving" : "offline") : fresh() ? "ok" : ready ? "offline" : "connecting"); }
+    function settle(){ if (st !== "denied" && st !== "missing") setSt(pending() - stuck() ? (fresh() ? "saving" : "offline") : fresh() ? "ok" : ready ? "offline" : "connecting"); }
     function saveCache(){ clearTimeout(cacheTimer); cacheTimer = setTimeout(function(){ if (cfg && tree) ls(key("tree"), JSON.stringify(tree)); }, 200); }
     function saveOut(){ ls(key("out"), pending() ? JSON.stringify(out) : null); }
 
@@ -2327,43 +2562,62 @@ var Player = (function(){
       if ((now === undefined ? null : now) === val && !(sending && path in sending)) delete out[path];
       else out[path] = val;
     }
-    function patch(c, path, data){
+    function patch(url, data){
       var ctl = window.AbortController ? new AbortController() : null;
       var kill = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
-      return fetch(base(c, path) + "?print=silent", { method: "PATCH", body: JSON.stringify(data), signal: ctl ? ctl.signal : undefined }).then(function(r){
+      return fetch(url + "?print=silent", { method: "PATCH", body: JSON.stringify(data), signal: ctl ? ctl.signal : undefined }).then(function(r){
         clearTimeout(kill);
-        return { path: path, ok: r.ok, code: r.status };
-      }, function(){ clearTimeout(kill); return { path: path, ok: false, code: 0 }; });
+        return { ok: r.ok, code: r.status };
+      }, function(){ clearTimeout(kill); return { ok: false, code: 0 }; });
     }
-    // 同一天的欄位併成一次送出
+    // 沒有密碼：同一天的欄位併成一次送出。有密碼：全部併成一次，附上證明
     function flush(){
-      if (!cfg || !ready || sending || !pending() || st === "denied" || st === "missing") return;
-      var body = copy(out), at = seq, c = cfg, groups = {};
-      Object.keys(body).forEach(function(p){
-        var i = p.lastIndexOf("/"), g = p.slice(0, i);
-        (groups[g] = groups[g] || {})[p.slice(i + 1)] = body[p];
+      if (!cfg || !ready || sending || st === "denied" || st === "missing") return;
+      var body = {}, at = seq, c = cfg, groups = {}, w = lock !== false ? who : null;
+      Object.keys(out).forEach(function(p){ if (sendable(p)) body[p] = copy(out[p]); });
+      if (!Object.keys(body).length) return;
+      if (w){
+        groups[""] = { url: rootUrl(c, ""), data: {}, paths: Object.keys(body) };
+        groups[""].paths.forEach(function(p){ groups[""].data["boards/" + c.id + "/" + p] = body[p]; });
+        groups[""].data[keyPath(c, w)] = nonce();
+      } else Object.keys(body).forEach(function(p){
+        var i = p.lastIndexOf("/"), g = p.slice(0, i), t = groups[g] = groups[g] || { url: base(c, g), data: {}, paths: [] };
+        t.data[p.slice(i + 1)] = body[p]; t.paths.push(p);
       });
       sending = body;
       setSt("saving");
-      Promise.all(Object.keys(groups).map(function(g){ return patch(c, g, groups[g]); })).then(function(rs){
+      var jobs = Object.keys(groups).map(function(g){ return groups[g]; });
+      Promise.all(jobs.map(function(j){ return patch(j.url, j.data); })).then(function(rs){
         if (c !== cfg) return;
         var before = effective(), refused = false, lost = false;
         sending = null;
-        rs.forEach(function(r){
+        rs.forEach(function(r, n){
           if (!r.ok){ if (r.code === 401 || r.code === 403) refused = true; else lost = true; return; }
-          Object.keys(groups[r.path]).forEach(function(f){
-            var p = r.path + "/" + f;
+          jobs[n].paths.forEach(function(p){
             // 送出之後如果已經收到這一格的新內容，以收到的為準
             if (!(touched[p] > at)) setAt(tree, p, body[p]);
             if (out[p] === body[p]) delete out[p];
           });
         });
         saveOut(); saveCache(); changed(before);
-        if (refused){ setSt("denied"); renderNotices(); return; }
+        if (refused){ whyRefused(c, w); return; }
         if (lost){ beat = 0; setSt("offline"); again(); return; }
         tries = 0; beat = Date.now(); syncedAt = beat;
         settle(); flush();
       });
+    }
+
+    // 寫不進去：可能剛設了密碼、密碼換過，或規則真的不對
+    function whyRefused(c, w){
+      var was = lock;
+      function bad(){ if (c === cfg){ setSt("denied"); renderNotices(); } }
+      probe(c).then(function(v){
+        if (c !== cfg) return;
+        if (v === null) throw 0;
+        if (v !== was){ lock = v; ls(key("lock"), v ? "1" : "0"); proved = false; settle(); roleChanged(); return; }
+        if (!v || !w) { bad(); return; }
+        return prove(c, w).then(function(ok){ if (c !== cfg) return; if (ok) bad(); else if (who === w) lostRole(); });
+      })["catch"](function(){ if (c === cfg){ beat = 0; setSt("offline"); again(); } });
     }
 
     /* ----- 收進來 ----- */
@@ -2418,6 +2672,7 @@ var Player = (function(){
       if (!cfg || st === "denied" || st === "missing") return;
       close();
       if (!ready) setSt("connecting");
+      if (Date.now() - lockAt > 60000) checkLock();
       var c = cfg, s;
       if (!window.EventSource){ pull(); return; }
       s = es = new EventSource(base(c));
@@ -2451,6 +2706,9 @@ var Player = (function(){
       ls(CLOUD_KEY, JSON.stringify(c));
       var cached = parse(ls(key("tree")), null);
       out = parse(ls(key("out")), {}) || {};
+      lock = { "1": true, "0": false }[ls(key("lock"))]; if (lock === undefined) lock = null;
+      who = parse(ls(key("role")), null); proved = false; lockAt = 0;
+      if (!who || !/^[ae]$/.test(who.r) || !/^\d+$/.test(who.c)) who = null;
       if (isObj(cached)){ tree = cached; ready = true; toState(); joining = false; }
       else state.months = {};
       try { if (location.hash !== hashOf(c)) history.replaceState(null, "", hashOf(c)); } catch (e) { /* 忽略 */ }
@@ -2461,22 +2719,29 @@ var Player = (function(){
       if (saved && !(fromLink("#b=" + saved.h + "/" + saved.id))) saved = null;
       if (c){ if (!saved || saved.id !== c.id) how = "join"; }
       else c = saved || fromLink(DEFAULT_LINK);
-      if (c && wantsAll()){ showAll = true; lsSet(ALL_KEY, "1"); }
+      if (c && wantsAll(c)) lsSet(ALL_KEY + ":" + c.id.slice(0, 8), "1");
       if (c) start(c, how);
       return !!c;
     }
-    // 把這支手機的資料放上去，成為共用的第一份
-    function create(h, months, more){
-      var c = { h: h, id: newId() }, t = buildTree(months, state.slots, labelsOut());
+    // 把這支手機的資料放上去，成為共用的第一份。資料庫有設密碼的話，只有管理員能開新的
+    function create(h, months, more, code){
+      var c = { h: h, id: newId() }, t = buildTree(months, state.slots, labelsOut()), w = { r: "a", c: code }, has = false;
       (more || []).forEach(function(p){ if (p[1] !== null) setAt(t, p[0], clean(p[1])); });
-      return fetch(base(c), { method: "PUT", body: JSON.stringify(t) }).then(function(r){
-        if (!r.ok) throw { code: r.status };
-        start(c, ""); tree = t; ready = true; toState(); saveCache(); open();
+      return probe(c).then(function(v){
+        has = v === true;
+        if (!has) return fetch(base(c), { method: "PUT", body: JSON.stringify(t) });
+        if (!code) throw { code: "need" };
+        var d = {}; d["boards/" + c.id] = t; d[keyPath(c, w)] = nonce();
+        return fetch(rootUrl(c, "") + "?print=silent", { method: "PATCH", body: JSON.stringify(d) });
+      }).then(function(r){
+        if (!r.ok) throw { code: has && denied(r) ? "wrong" : r.status };
+        start(c, ""); lock = has; ls(key("lock"), has ? "1" : "0"); if (has){ setWho(w); proved = true; }
+        lockAt = Date.now(); tree = t; ready = true; toState(); saveCache(); open();
         return true;
       });
     }
     function leave(){
-      ls(key("tree"), null); ls(key("out"), null); ls(CLOUD_KEY, null);
+      ls(key("tree"), null); ls(key("out"), null); ls(key("lock"), null); ls(key("role"), null); ls(CLOUD_KEY, null);
       close(); cfg = null; st = "off";
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 忽略 */ }
       reloadQuiet();
@@ -2512,6 +2777,8 @@ var Player = (function(){
       clearTimeout(hideTimer);
       if (!cfg) return;
       if (!es || !beat || Date.now() - beat > 40000) open();
+      // 剛去 Firebase 貼完規則回來：馬上看一次有沒有設好密碼、原本的還能不能用
+      if ((lock === false || el.keySheet.classList.contains("open")) && Date.now() - lockAt > 2000){ proved = false; checkLock(); }
       flush();
     }
 
@@ -2528,20 +2795,24 @@ var Player = (function(){
     window.addEventListener("hashchange", function(){
       var c = fromLink(location.hash);
       if (c && (!cfg || c.id !== cfg.id)){ reloadQuiet(); return; }
-      if (c && wantsAll()){ try { history.replaceState(null, "", hashOf(cfg)); } catch (e) { /* 忽略 */ } setShowAll(true); }
+      if (c && wantsAll(c)){ lsSet(ALL_KEY + ":" + c.id.slice(0, 8), "1"); try { history.replaceState(null, "", hashOf(cfg)); } catch (e) { /* 忽略 */ } reproject(); }
     });
 
     return {
       on: function(){ return !!cfg; }, ready: function(){ return ready; }, status: function(){ return st; }, pending: pending, syncedAt: function(){ return syncedAt; },
       boot: boot, open: open, fixed: function(){ var d = fromLink(DEFAULT_LINK); return !!(cfg && d && d.id === cfg.id); }, create: create, leave: leave, link: link, dbName: dbName, fromLink: fromLink,
-      pushMonth: pushMonth, pushSettings: pushSettings, write: write, refresh: function(){ if (ready) toState(); }, month: function(k){ return ready ? monthOf(effective(), k) : {}; }, id8: function(){ return cfg ? cfg.id.slice(0, 8) : ""; }, loadMonth: loadMonthC
+      pushMonth: pushMonth, pushSettings: pushSettings, write: write, refresh: function(){ if (ready) toState(); }, month: function(k){ return ready ? monthOf(effective(), k) : {}; }, id8: function(){ return cfg ? cfg.id.slice(0, 8) : ""; }, loadMonth: loadMonthC,
+      role: role, locked: function(){ return lock; }, login: login, logout: logout, stuck: function(){ return lock ? stuck() : 0; }, dropStuck: dropStuck, checkLock: checkLock
     };
   })();
 
   function reloadQuiet(){ try { sessionStorage.setItem("bmt:nointro", "1"); } catch (e) { /* 忽略 */ } location.reload(); }   // 程式自己重新整理時不重播開場
   // 存取的入口：有共用就走雲端，沒有就存在這支手機
   function loadSettings(){ return Cloud.on() ? Promise.resolve() : loadSettingsLocal(); }
-  function saveSettings(){ return Cloud.on() ? Cloud.pushSettings() : saveSettingsLocal(); }
+  function saveSettings(){
+    if (!can("edit")){ Cloud.refresh(); return Promise.resolve(); }                                  // 檢視者改不了；畫面上本來就按不到，這裡再擋一次
+    return Cloud.on() ? Cloud.pushSettings() : saveSettingsLocal();
+  }
   function loadMonth(y, m){
     var k = monthKey(y, m);
     if (Cloud.on()) return Cloud.loadMonth(k);
@@ -2549,13 +2820,15 @@ var Player = (function(){
   }
   function saveMonth(k){
     k = k || monthKey(state.y, state.m);
+    if (!can("edit")){ Cloud.refresh(); return; }
     if (Cloud.on()){ Cloud.pushMonth(k); return; }
     keepFull(k); saveMonthLocal(k);
   }
 
   /* ---------- 共用的畫面 ---------- */
   function cloudLine(){
-    var s = Cloud.status(), n = Cloud.pending();
+    var s = Cloud.status(), n = Cloud.pending(), k = Cloud.stuck();
+    if (s === "ok" && k) return { tone: "warn", text: "共用中，" + k + " 筆修改要密碼才能存" };
     if (s === "ok") return { tone: "", text: "共用中，已同步 " + fmtTime(Cloud.syncedAt()) };
     if (s === "saving") return { tone: "", text: "共用中，儲存中…" };
     if (s === "connecting") return { tone: "", text: "共用中，連線中…" };
@@ -2586,7 +2859,9 @@ var Player = (function(){
       body: ["資料庫的規則還沒設定好，或已經被改掉。修改會先留在這支手機。"], actions: [{ label: "重新連線", primary: true, run: function(){ reloadQuiet(); } }] }];
     if (s === "missing") return [{ id: "missing", tone: "danger", title: "找不到這份共用資料",
       body: ["連結可能不完整，或資料已經被刪掉。請跟傳連結給你的人要一次新的連結。"], actions: [{ label: "改用這支手機自己的資料", run: Cloud.leave }] }];
-    return booted && isLoaded() ? funNotices() : [];
+    var k = Cloud.stuck(), fun = booted && isLoaded() ? funNotices() : [];
+    return k ? [{ id: "stuck", tone: "", title: k + " 筆修改還沒存",
+      body: ["改場次要有密碼，輸入後會自動傳出去。"], actions: [{ label: "輸入密碼", primary: true, run: openRole }, { label: "放棄修改", run: Cloud.dropStuck }] }].concat(fun) : fun;
   }
 
   // 提示出現或收掉時，月曆會上下移動，背景的石板要跟著
@@ -2606,8 +2881,12 @@ var Player = (function(){
     if (on) el.shareState.textContent = cloudLine().text.replace("共用中，", "");
     el.shareLeave.hidden = Cloud.fixed();
     if (!leaveAsk) el.shareLeave.textContent = "這支手機停止共用";
-    el.shareAll.hidden = !(on && showAll && state.hide.length);
+    el.shareAll.hidden = !(on && showAll && state.hide.length && can("view"));
+    el.viewOpen.hidden = !can("view");
     el.viewOpen.textContent = "檢視範圍：" + (showAll ? "全部" : "一般");
+    el.shareWho.textContent = Cloud.locked() ? "拿到連結的人都能看。改場次、時段、顏色要密碼。" : "拿到連結的人都能看和編輯，不要貼在公開的地方。";
+    el.roleOpen.hidden = !on;
+    el.roleNow.textContent = Cloud.locked() === false ? "還沒設定" : ROLE_NAME[role()];
   }
   // 停止共用要點兩次，避免誤觸
   function askLeave(){
@@ -2639,14 +2918,15 @@ var Player = (function(){
     flushPending();
     el.shareStart.disabled = true;
     shareMsg("上傳中…");
-    keepMe(function(){ return Cloud.create(h, allLocalMonths(), funList()); }).then(function(){
-      el.shareStart.disabled = false; shareMsg("");
+    keepMe(function(){ return Cloud.create(h, allLocalMonths(), funList(), el.shareCode.value.trim()); }).then(function(){
+      el.shareStart.disabled = false; shareMsg(""); el.shareCode.value = ""; el.shareCodeBox.hidden = true;
       render(); renderNotices(); renderShare(); renderStoreInfo();
       requestAnimationFrame(function(){ Stage.focus(true, window.innerHeight - el.shareSheet.offsetHeight, true); Stage.smash(el.shareSend, "#D9C79A"); });
     })["catch"](function(e){
       el.shareStart.disabled = false;
       var c = e && e.code;
-      if (c === 401 || c === 403){ shareMsg("資料庫拒絕寫入。到 Firebase 的「規則」分頁貼上規則，按「發布」後再試一次。", true); el.shareRules.hidden = false; }
+      if (c === "need" || c === "wrong"){ el.shareCodeBox.hidden = false; shareMsg(c === "need" ? "這個資料庫有設密碼，請輸入管理員密碼。" : "管理員密碼不對。", c === "wrong"); el.shareCode.focus(); }
+      else if (c === 401 || c === 403) shareMsg("資料庫拒絕寫入。點下面的「設定密碼和資料庫規則」，複製規則貼到 Firebase 發布後再試一次。", true);
       else if (c === 404) shareMsg("找不到這個資料庫，請檢查網址有沒有少字。", true);
       else shareMsg("連不上這個網址，請檢查網址和網路。", true);
     });
@@ -2684,6 +2964,8 @@ var Player = (function(){
     }
     if (el.setSheet.classList.contains("open")) renderSlotList();
     if (el.viewSheet.classList.contains("open")) renderView();
+    if (el.roleSheet.classList.contains("open")) renderRole();
+    if (el.keySheet.classList.contains("open")) renderKeys();
     if (el.voteSheet.classList.contains("open") && vote.step === "vote") renderVote();
     if (el.crewSheet.classList.contains("open") && !(document.activeElement && el.crewList.contains(document.activeElement))) renderCrewSheet();
     if (el.colorSheet.classList.contains("open") && !pendingColors && !(document.activeElement && el.colorRows.contains(document.activeElement))) renderColorRows();
@@ -4114,7 +4396,7 @@ var Player = (function(){
       (st === "done" || (st !== "live" && relDay(y, m, d) < 0) ? over : ahead).push(d);
     });
     if (!ahead.length && !over.length){
-      list.appendChild(mk("li", "fx-empty", "這個月還沒有場次。點月曆上的日期就能新增。"));
+      list.appendChild(mk("li", "fx-empty", can("edit") ? "這個月還沒有場次。點月曆上的日期就能新增。" : "這個月還沒有場次。"));
       return;
     }
     function put(ds, to){ ds.forEach(function(d){ to.appendChild(rowEl(y, m, d, data[String(d)])); }); }
@@ -4419,7 +4701,7 @@ var Player = (function(){
     var wasOpen = sheetIsOpen(), d = el.daySheet.classList.contains("open") ? state.editing : null;
     flushPending();
     el.backdrop.classList.remove("open");
-    [el.daySheet, el.setSheet, el.colorSheet, el.confirmSheet, el.shareSheet, el.voteSheet, el.crewSheet, el.viewSheet, el.pickSheet].forEach(function(s){ s.classList.remove("open"); });
+    [el.daySheet, el.setSheet, el.colorSheet, el.confirmSheet, el.shareSheet, el.voteSheet, el.crewSheet, el.viewSheet, el.pickSheet, el.roleSheet, el.keySheet].forEach(function(s){ s.classList.remove("open"); });
     html.classList.remove("focus");
     document.body.classList.remove("locked");
     state.editing = null;
@@ -4451,16 +4733,19 @@ var Player = (function(){
   }
 
   function openDay(d){
+    if (!can("edit") && isEmptyRec(monthData()[String(d)] || { s:[], n:"" })){ setStatus("這天沒有場次"); return; }
     state.editing = d;
     el.grabToggle.classList.remove("hit");
     fillDay(d);
     openSheet(el.daySheet);
   }
 
-  // 一般畫面：沒有「搶場地」；選了時段才有備註，而且那天如果有不顯示的時段就不提供備註（以免看到或蓋掉原本寫的）
+  // 那天有一般畫面看不到的時段：備註和搶場地是跟著那些時段的，在一般畫面不能動
+  function splitDay(d){ return d != null && state.hide.length > 0 && hiddenSlots(fullDay(d)).length > 0; }
   function syncDayFields(d){
     if (d == null) return;
-    var blind = veiled(), rec = monthData()[String(d)], has = !!(rec && rec.s && rec.s.length), split = state.hide.length > 0 && hiddenSlots(fullDay(d)).length > 0, off = blind && (!has || split), was = el.noteField.hidden;
+    // 一般畫面沒有「搶場地」；選了時段才有備註，而且那天如果有不顯示的時段就不提供備註。編輯者兩個都有，真的不能寫的那天再說
+    var blind = veiled() && !seesMarks(), rec = monthData()[String(d)], has = !!(rec && rec.s && rec.s.length), split = splitDay(d), off = blind && (!has || split), was = el.noteField.hidden;
     el.grabToggle.hidden = blind;
     el.noteField.hidden = off;
     if (was && !off && !pendingNote) el.dayNote.value = (rec && rec.n) || "";
@@ -4476,6 +4761,9 @@ var Player = (function(){
     el.dayTitle.appendChild(mk("span", "n", state.m + "/" + d));
     el.dayTitle.appendChild(document.createTextNode("週" + WEEK[wd]));
     el.dayRest.hidden = wd !== REST_WEEKDAY;
+    var edit = can("edit");
+    el.dayEdit.hidden = !edit; el.dayRead.hidden = edit;
+    if (!edit){ renderDayRead(rec); updateDayState(); renderDayMvp(); return; }
     el.dayNote.value = rec.n || "";
     syncDayFields(d);
     syncGrabToggle(!!rec.g);
@@ -4544,7 +4832,8 @@ var Player = (function(){
 
   function toggleGrab(){
     var d = state.editing;
-    if (d == null) return;
+    if (d == null || !can("edit")) return;
+    if (veiled() && (splitDay(d) || !seesMarks())){ setStatus("這天不能標搶場地"); return; }
     var data = ensureMonth();
     var key = String(d);
     var rec = data[key] || { s:[], c:{}, n:"" };
@@ -4907,7 +5196,7 @@ var Player = (function(){
 
   el.daySlots.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest(".slot") : null;
-    if (!b) return;
+    if (!b || !can("edit")) return;
     if (veiled() && !b.classList.contains("on") && hiddenSlots(fullDay(state.editing)).indexOf(b.getAttribute("data-time")) > -1){ setStatus("這個時段不能選"); return; }
     var on = b.classList.toggle("on"), ci = state.activeColor;
     b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -4962,7 +5251,8 @@ var Player = (function(){
   });
 
   el.dayNote.addEventListener("input", function(){
-    if (state.editing == null) return;
+    if (state.editing == null || !can("edit")) return;
+    if (veiled() && splitDay(state.editing)){ el.dayNote.value = ""; setStatus("這天不能寫備註"); return; }
     // 記下是哪一天的備註，就算之後面板關了也存得到對的那天
     pendingNote = { y: state.y, m: state.m, d: state.editing, v: el.dayNote.value.trim() };
     clearTimeout(noteTimer);
@@ -4988,7 +5278,7 @@ var Player = (function(){
     saveMonth(); render(); closeSheets();
   });
 
-  ["dayDone","setDone","colorDone","confirmCancel","shareDone","viewDone","pickCancel"].forEach(function(id){ document.getElementById(id).addEventListener("click", closeSheets); });
+  ["dayDone","setDone","colorDone","confirmCancel","shareDone","viewDone","pickCancel","roleDone","keyDone"].forEach(function(id){ document.getElementById(id).addEventListener("click", closeSheets); });
   el.backdrop.addEventListener("click", closeSheets);
 
   document.addEventListener("keydown", function(e){
@@ -5066,10 +5356,11 @@ var Player = (function(){
   });
 
   /* ---------- 共用 ---------- */
-  el.btnShare.addEventListener("click", function(){ leaveAsk = 0; shareMsg(""); renderShare(); openSheet(el.shareSheet); });
+  el.btnShare.addEventListener("click", function(){ leaveAsk = 0; shareMsg(""); el.shareCodeBox.hidden = true; renderShare(); openSheet(el.shareSheet); });
   el.shareStart.addEventListener("click", beginShare);
   el.shareUrl.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); beginShare(); } });
-  el.shareRules.addEventListener("click", function(){ copyText(CLOUD_RULES, "規則已複製，貼到 Firebase 的「規則」分頁"); });
+  el.shareRules.addEventListener("click", openKeys);
+  el.shareCode.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); beginShare(); } });
   el.shareSend.addEventListener("click", function(){ sendLink(false); });
   el.shareAll.addEventListener("click", function(){ sendLink(true); });
   el.shareCopy.addEventListener("click", function(){ copyText(Cloud.link(), "連結已複製"); });
@@ -5109,6 +5400,7 @@ var Player = (function(){
   initSeals();
   initGold();
   bindFun();
+  bindRole();
   // 數字字型先載入，匯出圖片時才不會用到備用字型
   try {
     if (document.fonts && document.fonts.load){
@@ -5117,6 +5409,8 @@ var Player = (function(){
     }
   } catch (e) { /* 忽略 */ }
   Cloud.boot();
+  syncShowAll();
+  applyRole();
   wireIntro();
   renderNotices();
   render();
