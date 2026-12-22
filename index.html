@@ -1198,7 +1198,7 @@
   <footer class="foot">
     <p class="store" id="storeInfo"><span class="dot"></span><span id="storeText">—</span></p>
     <div class="foot-end">
-      <span class="ver">v3.6</span>
+      <span class="ver">v3.7</span>
       <button class="linkbtn alert" id="btnClear" type="button">清除本月</button>
     </div>
   </footer>
@@ -2546,8 +2546,10 @@ var Player = (function(){
 
     /* ----- 狀態 ----- */
     function setSt(s){
+      var was = st;
       if (s !== st){ st = s; if (!ready) render(); }
       renderStoreInfo(); renderShare();
+      if (s !== was && (was === "missing" || was === "denied")) renderNotices();
     }
     function pending(){ return Object.keys(out).length; }
     function fresh(){ return !!beat && Date.now() - beat < 80000; }
@@ -2740,6 +2742,46 @@ var Player = (function(){
         return true;
       });
     }
+    // 雲端的內容被刪掉時：這支手機還留著上次同步的內容，放回去。代號不變，原本的連結照樣能用
+    var putting = null;
+    function restore(){
+      if (putting) return putting;
+      var c = cfg, t = null;
+      if (!c || !ready) return Promise.reject({ code: "none" });
+      putting = probe(c).then(function(v){
+        if (v === null || c !== cfg) throw { code: 0 };
+        if (v !== lock){ lock = v; ls(key("lock"), v ? "1" : "0"); proved = false; roleChanged(); }
+        if (role() !== "a") throw { code: "need" };
+        return fetch(base(c), { cache: "no-store" });
+      }).then(function(r){
+        if (!r.ok) throw { code: denied(r) ? "refused" : r.status };
+        return r.json();
+      }).then(function(j){
+        if (c !== cfg) throw { code: 0 };
+        if (isObj(j)) return null;                                      // 別支手機已經放回去了，直接接上就好
+        t = effective(); if (typeof t.v !== "number") t.v = 1;
+        if (!lock) return fetch(base(c) + "?print=silent", { method: "PUT", body: JSON.stringify(t) });
+        var d = {}; d["boards/" + c.id] = t; d[keyPath(c, who)] = nonce();
+        return fetch(rootUrl(c, "") + "?print=silent", { method: "PATCH", body: JSON.stringify(d) });
+      }).then(function(r){
+        if (c !== cfg) throw { code: 0 };
+        if (r && !r.ok){ if (denied(r) && lock){ proved = false; checkLock(); } throw { code: denied(r) ? "refused" : r.status }; }
+        if (r){ tree = t; saveCache(); }                                   // 還沒傳的修改留著，接上之後會再傳一次，兩支手機同時放回也不會漏
+        tries = 0; setSt("connecting"); open();
+        return true;
+      });
+      function done(){ putting = null; }
+      putting.then(done, done);
+      return putting;
+    }
+    // 內容不見了的時候，隔一陣子看一次；有人放回去就自動接上
+    function lookAgain(){
+      var c = cfg;
+      if (!c || st !== "missing" || putting) return;
+      fetch(base(c), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+        if (c === cfg && st === "missing" && !putting && isObj(j)){ tries = 0; setSt("connecting"); open(); }
+      })["catch"](function(){ /* 下次再看 */ });
+    }
     function leave(){
       ls(key("tree"), null); ls(key("out"), null); ls(key("lock"), null); ls(key("role"), null); ls(CLOUD_KEY, null);
       close(); cfg = null; st = "off";
@@ -2776,6 +2818,7 @@ var Player = (function(){
     function wake(){
       clearTimeout(hideTimer);
       if (!cfg) return;
+      if (st === "missing") lookAgain();
       if (!es || !beat || Date.now() - beat > 40000) open();
       // 剛去 Firebase 貼完規則回來：馬上看一次有沒有設好密碼、原本的還能不能用
       if ((lock === false || el.keySheet.classList.contains("open")) && Date.now() - lockAt > 2000){ proved = false; checkLock(); }
@@ -2790,7 +2833,7 @@ var Player = (function(){
     });
     window.addEventListener("pageshow", function(e){ if (e.persisted) wake(); });
     // 每 30 秒左右會收到一次心跳；太久沒收到就重連
-    setInterval(function(){ if (cfg && es && beat && document.visibilityState !== "hidden" && Date.now() - beat > 80000) open(); }, 20000);
+    setInterval(function(){ if (cfg && document.visibilityState !== "hidden"){ if (st === "missing") lookAgain(); else if (es && beat && Date.now() - beat > 80000) open(); } }, 20000);
     // 同一個分頁點了另一個共用連結
     window.addEventListener("hashchange", function(){
       var c = fromLink(location.hash);
@@ -2802,7 +2845,7 @@ var Player = (function(){
       on: function(){ return !!cfg; }, ready: function(){ return ready; }, status: function(){ return st; }, pending: pending, syncedAt: function(){ return syncedAt; },
       boot: boot, open: open, fixed: function(){ var d = fromLink(DEFAULT_LINK); return !!(cfg && d && d.id === cfg.id); }, create: create, leave: leave, link: link, dbName: dbName, fromLink: fromLink,
       pushMonth: pushMonth, pushSettings: pushSettings, write: write, refresh: function(){ if (ready) toState(); }, month: function(k){ return ready ? monthOf(effective(), k) : {}; }, id8: function(){ return cfg ? cfg.id.slice(0, 8) : ""; }, loadMonth: loadMonthC,
-      role: role, locked: function(){ return lock; }, login: login, logout: logout, stuck: function(){ return lock ? stuck() : 0; }, dropStuck: dropStuck, checkLock: checkLock
+      role: role, locked: function(){ return lock; }, login: login, logout: logout, stuck: function(){ return lock ? stuck() : 0; }, dropStuck: dropStuck, checkLock: checkLock, restore: restore
     };
   })();
 
@@ -2833,7 +2876,7 @@ var Player = (function(){
     if (s === "saving") return { tone: "", text: "共用中，儲存中…" };
     if (s === "connecting") return { tone: "", text: "共用中，連線中…" };
     if (s === "denied") return { tone: "bad", text: "雲端拒絕存取" };
-    if (s === "missing") return { tone: "bad", text: "找不到這份共用資料" };
+    if (s === "missing") return { tone: "bad", text: Cloud.ready() ? "雲端的內容不見了" : "找不到這份共用資料" };
     if (!Cloud.ready()) return { tone: "warn", text: "連不上雲端，正在重試" };
     return { tone: "warn", text: n ? "離線中，" + n + " 筆修改等連上網路後補傳" : "離線中，顯示上次的內容" };
   }
@@ -2857,11 +2900,23 @@ var Player = (function(){
     var s = Cloud.status();
     if (s === "denied") return [{ id: "denied", tone: "danger", title: "雲端拒絕存取",
       body: ["資料庫的規則還沒設定好，或已經被改掉。修改會先留在這支手機。"], actions: [{ label: "重新連線", primary: true, run: function(){ reloadQuiet(); } }] }];
+    if (s === "missing" && Cloud.ready()) return [{ id: "lost" + (role() === "a" ? "" : "-key"), tone: "danger", title: "雲端的內容不見了",
+      body: [role() === "a" ? "這支手機還留著上次同步的內容。放回去之後，原本的連結照樣能用。" : "這支手機還留著上次同步的內容，要有管理員密碼才能放回去。"],
+      actions: [role() === "a" ? { label: "放回雲端", primary: true, run: putBack } : { label: "輸入密碼", primary: true, run: openRole }] }];
     if (s === "missing") return [{ id: "missing", tone: "danger", title: "找不到這份共用資料",
       body: ["連結可能不完整，或資料已經被刪掉。請跟傳連結給你的人要一次新的連結。"], actions: [{ label: "改用這支手機自己的資料", run: Cloud.leave }] }];
     var k = Cloud.stuck(), fun = booted && isLoaded() ? funNotices() : [];
     return k ? [{ id: "stuck", tone: "", title: k + " 筆修改還沒存",
       body: ["改場次要有密碼，輸入後會自動傳出去。"], actions: [{ label: "輸入密碼", primary: true, run: openRole }, { label: "放棄修改", run: Cloud.dropStuck }] }].concat(fun) : fun;
+  }
+
+  function putBack(){
+    setStatus("放回中…");
+    Cloud.restore().then(function(){ setStatus("已放回雲端"); }, function(e){
+      var c = e && e.code;
+      if (c === "need") openRole();
+      setStatus(c === "need" ? "先輸入管理員密碼" : c === "refused" ? "資料庫拒絕寫入，請檢查規則" : "連不上資料庫，等有網路再試");
+    });
   }
 
   // 提示出現或收掉時，月曆會上下移動，背景的石板要跟著
@@ -2892,7 +2947,7 @@ var Player = (function(){
   function askLeave(){
     if (leaveAsk){ Cloud.leave(); return; }
     var n = Cloud.pending();
-    el.shareLeave.textContent = (n ? "還有 " + n + " 筆沒傳出去。" : "") + "再點一次停止，會回到共用前的資料";
+    el.shareLeave.textContent = Cloud.status() === "missing" && Cloud.ready() ? "再點一次停止，這支手機留著的內容也會清掉" : (n ? "還有 " + n + " 筆沒傳出去。" : "") + "再點一次停止，會回到共用前的資料";
     leaveAsk = setTimeout(function(){ leaveAsk = 0; renderShare(); }, 5000);
   }
   // 這支手機上存過的所有月份
