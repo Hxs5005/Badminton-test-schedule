@@ -734,6 +734,7 @@
       "void main(){",
       " vec2 s=scr();vec2 q=turn(s-uC-vec2(0.,uNt.x))/uNt.y,p=q/(uCam.z*1.015)+uCam.xy+uPar;",
       " float wx=(p.x-uWave.x)/uWave.w;p.y+=uWave.y*sin(wx*5.-uWave.z)*exp(-wx*wx);",
+      " if(p.x<30.){float m=60.-p.x;p.y+=.42*(m-p.x);p.x=m;}",                                      // 照片左邊以外：順著網帶的斜度接下去
       " if(p.y<802.||p.y>2474.){gl_FragColor=vec4(0.);return;}",
       " vec4 net=texture2D(uNet,vec2(p.x/1958.,(p.y-800.)/1675.7));",
       " float lx=p.x+smoothstep(1450.,1750.,p.x)*max(0.,1480.-p.y)*.8;",
@@ -907,8 +908,8 @@
     return { C:C, load:load, make:make, dust:dust, clamp:clamp, mix:mix, ss:ss, outCubic:outCubic };
   })();
   /* ---------- 開場動畫 ----------
-     球從我們這邊飛進來 → 時間慢下來，球在白帶上方慢慢轉 → 球越過網子、落到網後，把黑夜劃開
-     → 鏡頭跟著越過網子，來到白天的首頁。
+     球飛進來 → 時間慢下來，球在白帶上方慢慢轉 → 時間恢復，球沿著同一條直線繼續往前，從網帶後面穿過去，把黑夜劃開
+     → 鏡頭越過網子，來到白天的首頁。
      資料同時在後面載入，沒載完就在慢動作多停一下。點一下跳過。 */
   window.BMTIntro = (function(){
     var root = document.documentElement, S = window.BMTScene, K = S.C, clamp = S.clamp, mix = S.mix, ss = S.ss, outCubic = S.outCubic;
@@ -916,9 +917,9 @@
     var dataReady = false, box = null, cv = null, sc = null, blow = null, txt = {};
     var t = 0, last = 0, raf = 0, slow = 0, cap = 2600000, Tx = 1e9, vw = 0, vh = 0, ch = 0, flags = {}, alive = false;
 
-    var FREEZE = 1.28, HOLD = 1.0, LIMIT = 4.8, SLOW = .018, TREF = 1.80, V = 2700, SPIN = 16.4;
+    var FREEZE = 1.28, HOLD = 1.0, LIMIT = 4.8, SLOW = .018, TREF = 1.80, V = 2700, SPIN = 16.4, RAMP = .26, R0 = SLOW;
     // 出場的時間點（從時間恢復開始算，秒）
-    var OUT = { tear:.14, open:.30, clear:.70, net:.56, light:.40, land:.66, cards:.74, end:1.22 };
+    var OUT = { tear:.16, open:.34, clear:.78, net:.60, light:.46, land:.72, cards:.80, end:1.28 };
     // 球網白帶的中線（照片座標），光沿著它跑
     var TAPE = [[-400,975],[0,1142],[400,1310],[700,1438],[1000,1542],[1200,1604],[1400,1637],[1520,1632],[1700,1580],[1850,1400],[1950,1200],[2600,900]];
     function tapeY(x){
@@ -930,8 +931,8 @@
     var TAB = (function(){ var a = [0], h = 1 / 240; for (var i = 1; i <= 336; i++) a.push(a[i-1] + rate((i - .5) * h) * h); return a; })();
     function tauAt(x){ var i = clamp(x * 240, 0, 336), k = Math.floor(i); return k >= 336 ? TAB[336] + SLOW * (x - 1.4) : TAB[k] + (TAB[k+1] - TAB[k]) * (i - k); }
     var TAU0 = tauAt(TREF);
-    // 時間恢復後走了多久：0.16 秒內從慢動作加速回來
-    function tauOut(e){ var k = clamp(e / .16, 0, 1); return SLOW * e + (.16 * (k * k * k - k * k * k * k / 2) + Math.max(0, e - .16)); }
+    // 時間恢復後走了多久：從當下的速度柔柔地加回進場的速度，前後接得起來
+    function tauOut(e){ var k = clamp(e / RAMP, 0, 1); return R0 * e + (1 - R0) * (RAMP * (k * k * k - k * k * k * k / 2) + Math.max(0, e - RAMP)); }
 
     function size(){
       vw = root.clientWidth || window.innerWidth; vh = window.innerHeight; ch = Math.max(box.clientHeight, vh);
@@ -945,50 +946,42 @@
       var cx = vw * (wide ? .56 : .5), cy = wide ? vh * .45 : Math.max(vh * .405, 160 + 372 * z0);
       var go = e > 0 ? tauOut(e) : 0;
 
-      // 羽球：進場沿著軸線衝進來；出場往前掉，越過白帶落到網後
-      var far = (TAU0 - tauAt(Math.min(t, Tx))) * V, away = clamp(far / 1500, 0, 1), r = e > 0 ? mix(SLOW, 1, ss(0, .16, e)) : rate(t);
-      var bx = K.CX + K.AX * far, by = K.CY + K.AY * far, rot = 0, size1 = 1 + .34 * away, spin = (tauAt(Math.min(t, Tx)) - TAU0) * SPIN;
-      if (e > 0){
-        var fwd = 760 * go, drop = 2150 * go * go;
-        bx -= K.AX * fwd; by += -K.AY * fwd + drop;
-        var vx = -K.AX * 760, vy = -K.AY * 760 + 4300 * go;
-        rot = (Math.atan2(vy, vx) - Math.atan2(-K.AY, -K.AX)) * ss(0, .22, e);                       // 球頭跟著往下轉
-        size1 = 1 - .24 * ss(0, .6, go); spin += go * SPIN * .8;
-      }
+      // 羽球：從頭到尾走同一條直線，方向就是球頭指的方向。慢動作只是時間變慢，恢復後照原來的速度繼續往前，越過去就在網帶後面
+      var tau = tauAt(Math.min(t, Tx)) + go, far = (TAU0 - tau) * V, away = clamp(far / 1500, 0, 1), r = e > 0 ? mix(R0, 1, ss(0, RAMP, e)) : rate(t);
+      var bx = K.CX + K.AX * far, by = K.CY + K.AY * far, size1 = 1 + .34 * away - .16 * ss(0, .5, go), spin = (tau - TAU0) * SPIN;
 
-      // 鏡頭：推近、慢慢轉正，慢動作時還在緩緩靠近；球落下時跟著往下看一點
-      var zoom = z0 * (1.14 - .14 * E + .022 * slowT + .05 * ss(0, .5, e)), rl = -.032 * (1 - E) + .0045 * slowT, ly = K.CY + clamp(814 - (vh * .80 - cy) / z0, 150, 340) * ss(.05, .55, e);      // 畫面矮的手機多往下看一點，才看得到網眼
+      // 鏡頭：推近、慢慢轉正，慢動作時還在緩緩靠近；球往前衝時沿著同一個方向跟一段，手機畫面窄才看得到它從網帶後面過去
+      var trk = (wide ? .22 : .40) * 900 * (1 - Math.exp(-go * V / 900)), lx = K.CX - K.AX * trk, ly = K.CY - K.AY * trk;
+      var zoom = z0 * (1.14 - .14 * E + .022 * slowT + .05 * ss(0, .5, e)), rl = -.032 * (1 - E) + .0045 * slowT;
       var par = { x: 74 * (1 - E) - 15 * slowT, y: -46 * (1 - E) + 7 * slowT };
-      if (e > 0 && e < .25){ var q = (1 - e / .25) * 4; cx += Math.sin(t * 92) * q; cy += Math.cos(t * 117) * q; }
       var c = Math.cos(rl), n = Math.sin(rl);
-      function put(x, y){ var dx = (x - K.CX) * zoom, dy = (y - ly) * zoom; return { x: cx + c * dx - n * dy, y: cy + n * dx + c * dy }; }
+      function put(x, y){ var dx = (x - lx) * zoom, dy = (y - ly) * zoom; return { x: cx + c * dx - n * dy, y: cy + n * dx + c * dy }; }
       var sp = put(bx + par.x * .25, by + par.y * .25);
 
       // 光沿著白帶跑
       var run = clamp((t - .06) / 1.16, 0, 1), k = .5 - .5 * Math.cos(Math.PI * run), hx = mix(K.CX - half - 330, K.CX + half + 620, k);
       var flash = t < FREEZE ? Math.pow(ss(FREEZE - .16, FREEZE, t), 2) : Math.exp(-(t - FREEZE) / .20);
       var w1 = clamp((t - FREEZE + .02) / .75, 0, 1), w2 = clamp((e - .02) / .5, 0, 1), f = put(K.CX, K.CY);
-      var gleam = (t - 1.40) / .74, torn = e > OUT.clear, sb = r > .06 ? Math.min(.36, r * SPIN / 52) : 0, mv = r > .06 ? (e > 0 ? 34 * r : r * 47) : 0;
+      var gleam = (t - 1.40) / .74, torn = e > OUT.clear, sb = r > .06 ? Math.min(.36, r * SPIN / 52) : 0, mv = r > .06 ? r * 47 : 0;
       var p = {
-        t:t, cx:cx, cy:cy, ly:ly, zoom:zoom, roll:rl, par:par,
+        t:t, cx:cx, cy:cy, lx:lx, ly:ly, zoom:zoom, roll:rl, par:par,
         bg: torn ? 0 : ss(.10, 1.05, t) * (1 + .22 * flash), netLit: 1 + .16 * flash, flash:flash,
         head: [hx, tapeY(hx), ss(0, .12, run) * (1 - ss(.93, 1, run)), 105],
         ring: [f.x, f.y, w1 * vw * 1.25, w1 > 0 && w1 < 1 ? 15 * Math.pow(1 - w1, 1.6) : 0],
         ring2: [f.x, f.y, w2 * vw * 1.5, w2 > 0 && w2 < 1 ? 14 * (1 - w2) : 0],
-        // 球擦過白帶時，網子跟著晃
-        wave: [K.CX - 300, e > 0 ? 34 * Math.exp(-Math.max(0, e - .18) / .30) * ss(.04, .18, e) : 9 * Math.exp(-Math.max(0, t - FREEZE) / .5) * ss(FREEZE - .2, FREEZE, t), t * 17, 520]
+        // 球從後面過去時，網子被風帶著晃一下
+        wave: [K.CX - 390, 9 * Math.exp(-Math.max(0, t - FREEZE) / .5) * ss(FREEZE - .2, FREEZE, t) + (e > 0 ? 20 * Math.exp(-Math.max(0, e - .32) / .30) * ss(.14, .32, e) : 0), t * 17, 520]
       };
-      p.dust = blow(dt, t, .22 + .78 * Math.min(1, r), ss(.12, .9, t) * (1 - ss(OUT.clear - .1, OUT.clear + .15, e)), function(x){ return ss(hx + 300, hx - 200, K.CX + (x - cx) / zoom); }, { x:sp.x, y:sp.y, r: e > 0 ? r * .7 : r, vx:-K.AX, vy:-K.AY });
-      if (t > .3 && sp.y < ch + 500 && e < 1.05) p.bird = {
-        x:sp.x, y:sp.y, sc:zoom * size1 * bk, rot:rl + rot, spin:spin, blur:sb, move:mv, soft:2.4 * away * away,
+      p.dust = blow(dt, t, .22 + .78 * Math.min(1, r), ss(.12, .9, t) * (1 - ss(OUT.clear - .1, OUT.clear + .15, e)), function(x){ return ss(hx + 300, hx - 200, lx + (x - cx) / zoom); }, { x:sp.x, y:sp.y, r: e > 0 ? r * .7 : r, vx:-K.AX, vy:-K.AY });
+      if (t > .3 && sp.x > -900 && sp.y < ch + 500 && e < 1.05) p.bird = {
+        x:sp.x, y:sp.y, sc:zoom * size1 * bk, rot:rl, spin:spin, blur:sb, move:mv, soft:2.4 * away * away,
         bright: 1 + .20 * clamp(r, 0, 1) * (e > 0 ? .5 : 1) + .30 * flash, add:flash, glow:.26 + .85 * flash,
         gleam: [mix(3.5, -.4, gleam), gleam > 0 && gleam < 1 && e <= 0 ? 1 : 0]
       };
       if (e > OUT.tear - .04){
-        // 裂口從球的尾巴連到右上角外面
-        var ang = rl + rot, tx = Math.cos(ang) * K.AX - Math.sin(ang) * K.AY, ty = Math.sin(ang) * K.AX + Math.cos(ang) * K.AY, ap = 200 * p.zoom * size1 * bk;
-        var ax = sp.x + tx * ap, ay = sp.y + ty * ap, qx = vw * 1.25 - ax, qy = -vh * .30 - ay, l = Math.sqrt(qx * qx + qy * qy) || 1, o = clamp((e - OUT.open) / (OUT.clear - OUT.open), 0, 1);
-        p.tear = { x:ax, y:ay, dx:qx / l, dy:qy / l, w: torn ? 9e4 : 1.2 * ss(OUT.tear, OUT.open, e) + 3.0 * Math.max(vw, vh) * Math.pow(o, 2.6), veil: 1 - ss(OUT.open + .22, OUT.clear + .28, e), edge: ss(OUT.tear, OUT.tear + .14, e) * (1 - ss(OUT.clear - .08, OUT.clear + .14, e)) };
+        // 裂口從球的尾巴沿著飛過的那條線往回開
+        var tx = c * K.AX - n * K.AY, ty = n * K.AX + c * K.AY, ap = 200 * zoom * size1 * bk, o = clamp((e - OUT.open) / (OUT.clear - OUT.open), 0, 1);
+        p.tear = { x:sp.x + tx * ap, y:sp.y + ty * ap, dx:tx, dy:ty, w: torn ? 9e4 : 1.2 * ss(OUT.tear, OUT.open, e) + 3.0 * Math.max(vw, vh) * Math.pow(o, 2.6), veil: 1 - ss(OUT.open + .22, OUT.clear + .28, e), edge: ss(OUT.tear, OUT.tear + .14, e) * (1 - ss(OUT.clear - .08, OUT.clear + .14, e)) };
       }
       // 鏡頭越過網子：網子往下離開畫面
       var g = clamp((e - OUT.net) / (OUT.end - .10 - OUT.net), 0, 1);
@@ -1033,7 +1026,7 @@
         else skip();                                                                        // 還是不順：直接收尾
       }
       try {
-        if (Tx > 1e8 && t >= FREEZE + HOLD && (dataReady || t >= LIMIT)) Tx = t;
+        if (Tx > 1e8 && t >= FREEZE + HOLD && (dataReady || t >= LIMIT)){ Tx = t; R0 = rate(t); }
         var e = t - Tx;
         if (e >= 0) once("go", function(){ root.classList.remove("intro"); box.classList.add("out"); });
         if (e >= OUT.light) once("light", function(){ theme(false); });
@@ -1044,7 +1037,7 @@
       } catch (err) { finish(); return; }
       raf = requestAnimationFrame(frame);
     }
-    function skip(){ if (alive && Tx > 1e8){ if (t < .12) finish(); else { TAU0 = Math.min(TAU0, tauAt(t) + 420 / V); Tx = t; } } }
+    function skip(){ if (alive && Tx > 1e8){ if (t < .12) finish(); else { TAU0 = Math.min(TAU0, tauAt(t) + 420 / V); Tx = t; R0 = rate(t); } } }
     function finish(){
       if (!api.on) return;
       api.on = false; alive = false; if (raf) cancelAnimationFrame(raf); raf = 0;
@@ -1160,7 +1153,7 @@
   <footer class="foot">
     <p class="store" id="storeInfo"><span class="dot"></span><span id="storeText">—</span></p>
     <div class="foot-end">
-      <span class="ver">v3.3</span>
+      <span class="ver">v3.4</span>
       <button class="linkbtn alert" id="btnClear" type="button">清除本月</button>
     </div>
   </footer>
