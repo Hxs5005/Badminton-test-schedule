@@ -493,7 +493,7 @@
   .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
 
   .share-text{font-size:15px;line-height:1.6;color:var(--ink);}
-  .share-text.small{margin-top:10px;font-size:13px;color:var(--ink2);}
+  .share-text.small{margin-top:10px;font-size:13px;color:var(--ink2);text-wrap:balance;}
   .share-msg{min-height:1.5em;margin:8px 2px;font-size:13.5px;line-height:1.5;color:var(--ink2);}
   .share-msg.bad{color:var(--alert);}
   .btn.wide{display:block;width:100%;padding:14px 20px;}
@@ -501,6 +501,12 @@
   .btn:disabled{opacity:.55;}
   #shareSheet .linkbtn{display:block;margin:6px auto 4px;}
   /* 檢視範圍：入口故意做得不顯眼 */
+  #shareSheet .linkrow{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;}
+  #shareSheet .linkrow .linkbtn{margin:2px 0 0;}
+  #shareFix{margin-top:12px;}
+  #shareFix span{display:inline-block;}
+  #shareFix.warn{color:var(--alert);}
+  #viewApply{display:block;margin:0 auto -6px;}
   .rowbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:12px 0 4px;padding:0 12px 0 16px;border:0;border-radius:15px;background:rgba(255,255,255,.44);box-shadow:inset 0 0 0 1px rgba(255,255,255,.62);font-size:15px;color:var(--ink);text-align:left;}
   .rowbtn b{margin-left:auto;font-weight:500;}
   .rowbtn svg{width:18px;height:18px;color:var(--ink2);}
@@ -1198,7 +1204,7 @@
   <footer class="foot">
     <p class="store" id="storeInfo"><span class="dot"></span><span id="storeText">—</span></p>
     <div class="foot-end">
-      <span class="ver">v3.7</span>
+      <span class="ver">v3.8</span>
       <button class="linkbtn alert" id="btnClear" type="button">清除本月</button>
     </div>
   </footer>
@@ -1292,7 +1298,8 @@
     <p class="share-text" id="shareState"></p>
     <button class="btn primary wide" id="shareSend" type="button">傳連結給朋友</button>
     <button class="btn wide" id="shareCopy" type="button">複製連結</button>
-    <button class="linkbtn" id="shareAll" type="button" hidden>傳「打開就看全部」的連結</button>
+    <p class="share-text small" id="shareFix" hidden></p>
+    <div class="linkrow"><button class="linkbtn" id="sharePeek" type="button" hidden>看朋友看到的畫面</button><button class="linkbtn" id="shareAll" type="button" hidden>傳看得到全部的連結</button></div>
     <p class="share-text small" id="shareWho"></p>
     <button class="rowbtn" id="roleOpen" type="button"><span>權限</span><b id="roleNow"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.500 6 6 6-6 6"/></svg></button>
     <button class="linkbtn alert" id="shareLeave" type="button">這支手機停止共用</button>
@@ -1348,12 +1355,16 @@
   </div>
   <p class="view-note" id="viewNote" role="status"></p>
   <div id="viewMore" hidden>
-    <h3 class="view-h">一般畫面不顯示的顏色</h3>
+    <h3 class="view-h" id="veilTitle">一般畫面不顯示的顏色</h3>
     <div class="veils" id="veilColors"></div>
     <p class="view-count" id="viewCount" role="status"></p>
     <div id="veilCrewBox" hidden>
-      <h3 class="view-h">一般畫面不顯示的球員</h3>
+      <h3 class="view-h" id="veilCrewTitle">一般畫面不顯示的球員</h3>
       <div class="veils crewv" id="veilCrew"></div>
+    </div>
+    <div id="viewSent" hidden>
+      <p class="view-count">連結傳出去就固定成當時的設定，之後在這裡改不影響。</p>
+      <button class="linkbtn" id="viewApply" type="button">讓之前傳的連結也照現在的設定</button>
     </div>
   </div>
 </aside>
@@ -1735,7 +1746,7 @@ var Player = (function(){
    "btnShare","shareSheet","shareTitle","shareOff","shareOn","shareUrl","shareMsg","shareStart","shareRules","shareState","shareSend","shareCopy","shareLeave",
    "crew","crewRow","crewEmpty","crewEdit","crewStart","crewSheet","crewList","newName","newNo","addPlayer","voteSheet","voteTitle","voteSub","voteList","voteFoot","dayMvp","btnRecap","cardView","cardStage",
    "viewOpen","shareAll","viewSheet","viewSeg","viewNote","viewMore","viewCount","veilColors","veilCrew","veilCrewBox","pickSheet","pickText","noteField","noteHint",
-   "dayEdit","dayRead","dockCrew","dockRecap","shareWho","shareCode","shareCodeBox","roleOpen","roleNow","roleSheet","roleList","roleNone","roleForm","roleCode","roleGo","roleMsg","roleOut","roleKeys","keySheet","keyA","keyE","keyCopy","keyMsg","keyOpen"]
+   "dayEdit","dayRead","dockCrew","dockRecap","shareWho","shareCode","shareCodeBox","roleOpen","roleNow","roleSheet","roleList","roleNone","roleForm","roleCode","roleGo","roleMsg","roleOut","roleKeys","keySheet","keyA","keyE","keyCopy","keyMsg","keyOpen","shareFix","sharePeek","veilTitle","veilCrewTitle","viewSent","viewApply"]
     .forEach(function(id){ el[id] = document.getElementById(id); });
 
   /* ---------- helpers ---------- */
@@ -2129,7 +2140,7 @@ var Player = (function(){
   /* ----- 權限面板 ----- */
   var wrong = 0, coolUntil = 0;
   function roleMsg(t, bad){ el.roleMsg.textContent = t || ""; el.roleMsg.className = "share-msg" + (bad ? " bad" : ""); }
-  function openRole(){ closeSheets(); el.roleCode.value = ""; roleMsg(""); renderRole(); openSheet(el.roleSheet); Cloud.checkLock(); }
+  function openRole(){ if (Cloud.preview()){ setStatus("現在是預覽，先按「回到管理員」"); return; } closeSheets(); el.roleCode.value = ""; roleMsg(""); renderRole(); openSheet(el.roleSheet); Cloud.checkLock(); }
   function renderRole(){
     if (!el.roleSheet) return;
     var r = role(), set = Cloud.locked() !== false;
@@ -2192,22 +2203,25 @@ var Player = (function(){
   var ICON_VEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4l16 16M9.9 5.800A9.600 9.600 0 0 1 12 5.600c5 0 8.200 4.200 9.200 6.400a13 13 0 0 1-2.700 3.700M6.300 7.500A13.500 13.500 0 0 0 2.800 12c1 2.200 4.200 6.400 9.200 6.400 1.700 0 3.200-.5 4.500-1.200M10 10.100a2.700 2.700 0 0 0 3.800 3.800"/></svg>';
   var ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.800 12c1-2.200 4.200-6.400 9.200-6.400s8.200 4.200 9.200 6.400c-1 2.200-4.200 6.400-9.200 6.400S3.800 14.200 2.800 12z"/><circle cx="12" cy="12" r="2.700"/></svg>';
   var full = { months:{}, players:{}, votes:{} }, showAll = false, forceView = null;
-  state.hide = [];                                                  // 一般畫面不顯示的顏色（第幾個）
+  var marked = [];                                                  // 雲端預設藏著的顏色：沒帶範圍的舊連結照這個
+  state.hide = [];                                                  // 這支手機的一般畫面不顯示的顏色（第幾個）
 
   function cleanHide(a){ return Array.isArray(a) ? a.filter(function(x, i){ return x >= 0 && x < COLORS.length && x % 1 === 0 && a.indexOf(x) === i; }).slice(0, COLORS.length - 1) : []; }
-  // 這支手機看不看得到全部：管理員自己切換；其他人只有從「打開就看全部」的連結進來才看得到，而且不能改
-  function syncShowAll(){
-    var given = Cloud.on() && lsGet(ALL_KEY + ":" + Cloud.id8()) === "1";
-    showAll = forceView !== null ? forceView : given || (can("view") && lsGet(ALL_KEY) === "1");
-  }
+  // 這支手機看不看得到全部：管理員自己切換；其他人只有從「看得到全部」的連結進來才看得到，而且不能改
+  function syncShowAll(){ showAll = forceView !== null ? forceView : can("view") ? lsGet(ALL_KEY) === "1" : Cloud.given(); }
+  // 共用時，每支手機照自己的那一份藏：管理員是自己在「檢視範圍」設的，其他人是打開的連結帶來的。
+  // 那一份沒寫到的照雲端的預設；預設只會越藏越多，所以管理員自己打開來看，不會讓別人也跟著看到
+  function hiddenBy(kind, id, usual){ var l = Cloud.on() ? Cloud.lens() : null, v = l && l[kind] ? l[kind][id] : undefined; return v === undefined ? !!usual : !!v; }
+  function hiddenPlayer(id){ var p = full.players[id]; return !!p && hiddenBy("p", id, p.x); }
   function hiddenColor(i){ return state.hide.indexOf(i) > -1; }
   function veiled(){ return !showAll && state.hide.length > 0; }
   function shownColor(i){ return !veiled() || !hiddenColor(i); }
   // 雲端的顏色名稱 ↔ 名稱＋要不要藏
-  function labelsOut(){ return COLORS.map(function(c, i){ return (hiddenColor(i) ? HIDE_MARK : "") + (state.colorLabels[i] || ""); }); }
+  function labelsOut(){ return COLORS.map(function(c, i){ return ((Cloud.on() ? marked.indexOf(i) > -1 : hiddenColor(i)) ? HIDE_MARK : "") + (state.colorLabels[i] || ""); }); }
   function labelsIn(set){
     var raw = COLORS.map(function(c, i){ return typeof set["c" + i] === "string" ? set["c" + i] : ""; });
-    state.hide = cleanHide(raw.map(function(l, i){ return l.charAt(0) === HIDE_MARK ? i : -1; }).filter(function(i){ return i > -1; }));
+    marked = raw.map(function(l, i){ return l.charAt(0) === HIDE_MARK ? i : -1; }).filter(function(i){ return i > -1; });
+    state.hide = COLORS.map(function(c, i){ return i; }).filter(function(i){ return hiddenBy("c", i, marked.indexOf(i) > -1); });
     state.colorLabels = raw.map(function(l){ return l.charAt(0) === HIDE_MARK ? l.slice(1) : l; });
   }
 
@@ -2263,10 +2277,10 @@ var Player = (function(){
 
   /* ----- 球員與選票 ----- */
   function projectFun(){
-    if (veiled() && hiddenColor(state.activeColor)) state.activeColor = COLORS.map(function(c, i){ return i; }).filter(shownColor)[0];
+    if (state.activeColor < 0 || !shownColor(state.activeColor)) state.activeColor = COLORS.map(function(c, i){ return i; }).filter(shownColor).concat([-1])[0];      // 全部都藏的話沒有顏色可選
     if (!veiled()){ state.players = full.players; state.votes = full.votes; return; }
     var ps = {}, vs = {};
-    Object.keys(full.players).forEach(function(id){ if (!full.players[id].x) ps[id] = full.players[id]; });
+    Object.keys(full.players).forEach(function(id){ if (!hiddenPlayer(id)) ps[id] = full.players[id]; });
     Object.keys(full.votes).forEach(function(ym){
       var see = Cloud.on() ? state.months[ym] || {} : monthView(fullMonth(ym)), days = {};
       Object.keys(full.votes[ym]).forEach(function(d){ if (see[d]) days[d] = full.votes[ym][d]; });
@@ -2288,22 +2302,40 @@ var Player = (function(){
     if (!can("view")) return;
     flushPending();
     lsSet(ALL_KEY, on ? "1" : null);
-    if (!on && Cloud.on()) lsSet(ALL_KEY + ":" + Cloud.id8(), null);
     reproject(); renderView();
   }
   function setHidden(i, on){
     if (!can("view")) return;
-    if (on && state.hide.length >= COLORS.length - 1){ setStatus("至少要留一個顏色在一般畫面"); return; }
+    if (on && state.hide.length >= COLORS.length - 1){ setStatus("至少要留一個看得到的顏色"); return; }
     flushPending();
-    state.hide = cleanHide(on ? state.hide.concat([i]) : state.hide.filter(function(x){ return x !== i; }));
+    if (Cloud.on()){
+      Cloud.setDraft("c", i, on);
+      if (on && marked.indexOf(i) < 0) marked = marked.concat([i]);                                   // 還在用舊連結的人也一起藏；打開的時候不動，才不會跟著露出來
+    } else state.hide = cleanHide(on ? state.hide.concat([i]) : state.hide.filter(function(x){ return x !== i; }));
     saveSettings(); reproject(); renderView();
   }
   function setPlayerHidden(id, on){
     var p = full.players[id]; if (!p || !can("view")) return;
-    if (on) p.x = true; else delete p.x;
-    saveFun([["m/" + CREW_NODE + "/d" + id + "/t0003", on ? 1 : null]]);
+    if (Cloud.on()){ Cloud.setDraft("p", id, on); if (on && !p.x) saveFun([["m/" + CREW_NODE + "/d" + id + "/t0003", 1]]); }
+    else { if (on) p.x = true; else delete p.x; saveFun([["m/" + CREW_NODE + "/d" + id + "/t0003", on ? 1 : null]]); }
     reproject(); renderView();
   }
+  // 讓之前傳的連結也照現在的設定：換一代，舊連結帶的範圍就不算了；預設改成現在的樣子
+  function applyToSent(){
+    if (!can("view") || !Cloud.on() || !Cloud.ready()) return;
+    flushPending();
+    var list = [["v", Cloud.epoch() + 1]];
+    Object.keys(full.players).forEach(function(id){ var h = hiddenPlayer(id); if (h !== !!full.players[id].x) list.push(["m/" + CREW_NODE + "/d" + id + "/t0003", h ? 1 : null]); });
+    marked = state.hide.slice();
+    Cloud.write(list); saveSettings(); reproject(); renderView(); setStatus("之前傳的連結都改好了");
+  }
+  var applyAsk = 0;
+  function askApply(){
+    if (applyAsk){ clearTimeout(applyAsk); applyAsk = 0; applyToSent(); return; }
+    applyAsk = setTimeout(function(){ applyAsk = 0; renderView(); }, 5000);
+    renderView();
+  }
+  function colorName(i){ return state.colorLabels[i] || "顏色 " + (i + 1); }
   // 這個月兩種畫面差多少
   function viewDiff(k){
     var days = fullMonth(k), r = { all:0, see:0, differ:false };
@@ -2319,22 +2351,25 @@ var Player = (function(){
   function renderView(){
     if (!el.viewSheet) return;
     Array.prototype.forEach.call(el.viewSeg.children, function(b){ b.setAttribute("aria-checked", (b.getAttribute("data-view") === "1") === showAll ? "true" : "false"); });
-    el.viewNote.textContent = showAll ? "這支手機會看到全部，別人打開還是一般。" : "";
+    el.viewNote.textContent = showAll ? (Cloud.on() ? "只有這支手機看得到全部，不影響別人。" : "這支手機會看到全部。") : "";
     el.viewMore.hidden = !showAll;
     if (!showAll) return;
     function chip(text, off, attr, id, dot){
       var b = mk("button", "veil" + (off ? " off" : "")), i = mk("span", "veil-i"); b.type = "button"; b.setAttribute(attr, id);
-      b.setAttribute("aria-pressed", off ? "true" : "false"); b.setAttribute("aria-label", text + (off ? "，一般畫面不顯示" : "，一般畫面會顯示"));
+      b.setAttribute("aria-pressed", off ? "true" : "false"); b.setAttribute("aria-label", text + (Cloud.on() ? (off ? "，朋友看不到" : "，朋友看得到") : off ? "，一般畫面不顯示" : "，一般畫面會顯示"));
       b.appendChild(dot); b.appendChild(mk("span", "veil-t", text)); i.innerHTML = off ? ICON_VEIL : ICON_EYE; b.appendChild(i);
       return b;
     }
     el.veilColors.innerHTML = el.veilCrew.innerHTML = "";
-    COLORS.forEach(function(c, i){ var d = mk("span", "dot"); paintColor(d, i); el.veilColors.appendChild(chip(state.colorLabels[i] || "顏色 " + (i + 1), hiddenColor(i), "data-hide", i, d)); });
+    COLORS.forEach(function(c, i){ var d = mk("span", "dot"); paintColor(d, i); el.veilColors.appendChild(chip(colorName(i), hiddenColor(i), "data-hide", i, d)); });
     var ids = Object.keys(full.players).map(Number).filter(function(id){ return !full.players[id].g; }).sort(function(a, b){ return a - b; });
-    ids.forEach(function(id){ el.veilCrew.appendChild(chip(full.players[id].n, !!full.players[id].x, "data-veil", id, faceEl("veil-face", full.players[id]))); });
+    ids.forEach(function(id){ el.veilCrew.appendChild(chip(full.players[id].n, hiddenPlayer(id), "data-veil", id, faceEl("veil-face", full.players[id]))); });
     el.veilCrewBox.hidden = !ids.length || !state.hide.length;
-    var r = viewDiff(monthKey(state.y, state.m));
-    el.viewCount.textContent = state.hide.length ? state.m + " 月：一般看到 " + r.see + " 天，全部 " + r.all + " 天。" : "點一個顏色，那個顏色的場次就不會出現在一般畫面。";
+    var r = viewDiff(monthKey(state.y, state.m)), on = Cloud.on(), who = on ? "朋友" : "一般";
+    el.veilTitle.textContent = on ? "朋友看不到的顏色" : "一般畫面不顯示的顏色"; el.veilCrewTitle.textContent = on ? "朋友看不到的球員" : "一般畫面不顯示的球員";
+    el.viewCount.textContent = state.hide.length ? state.m + " 月：" + who + "看到 " + r.see + " 天，全部 " + r.all + " 天。" : on ? "點一個顏色，朋友就看不到那個顏色的場次。" : "點一個顏色，那個顏色的場次就不會出現在一般畫面。";
+    el.viewSent.hidden = !on;
+    el.viewApply.textContent = applyAsk ? "再點一次，之前傳的連結會全部改掉" : "讓之前傳的連結也照現在的設定";
     wantFaces();
   }
 
@@ -2390,7 +2425,7 @@ var Player = (function(){
     function stuck(){ return Object.keys(out).filter(function(p){ return !sendable(p); }).length; }
     function denied(r){ return r.status === 401 || r.status === 403; }
     function setWho(w){ who = w; ls(key("role"), w ? JSON.stringify(w) : null); }
-    function roleChanged(){ var before = ready ? effective() : null; if (ready) toState(); applyRole(); render(); renderNotices(); renderShare(); refreshSheets(); if (before) settle(); flush(); }
+    function roleChanged(){ var before = ready ? effective() : null; if (ready) toState(); syncUrl(); applyRole(); render(); renderNotices(); renderShare(); refreshSheets(); if (before) settle(); flush(); }
     // 這個資料庫有沒有設密碼：我們的規則讓 keys/on 讀得到、keys/off 讀不到
     function probe(c){
       return fetch(rootUrl(c, "keys/on"), { cache: "no-store" }).then(function(r){
@@ -2426,7 +2461,7 @@ var Player = (function(){
     function login(code){
       var c = cfg, a = { r: "a", c: code }, e = { r: "e", c: code };
       return prove(c, a).then(function(ok){ return ok ? a : prove(c, e).then(function(ok2){ return ok2 ? e : null; }); }).then(function(w){
-        if (w && c === cfg){ setWho(w); proved = true; roleChanged(); }
+        if (w && c === cfg){ setWho(w); proved = true; preview = false; roleChanged(); }
         return w ? w.r : null;
       });
     }
@@ -2451,16 +2486,76 @@ var Player = (function(){
       var m = /#b=([a-z0-9-]+(?:\.[a-z0-9-]+)?)\/([0-9A-Za-z]{22})(?![0-9A-Za-z])/i.exec(String(text || ""));
       return m ? { h: m[1].toLowerCase(), id: m[2] } : null;
     }
-    function hashOf(c){ return "#b=" + c.h + "/" + c.id; }
-    // all：打開就看全部（檢視範圍）。後面的代碼由表的代號算出來，不是隨便加個字就行
-    function link(all){ return String(location.href).split("#")[0] + hashOf(cfg) + (all === true ? "&v=" + allCode(cfg.id) : ""); }
-    function wantsAll(c){ var m = /#b=[^&#]+&v=([0-9a-z]+)/.exec(location.hash); return !!(m && c && m[1] === allCode(c.id)); }
-    function allCode(id){
-      var a = 0xdeadbeef, b = 0x41c6ce57, s = "all:" + id, i, ch;
+    /* ----- 連結帶的檢視範圍 -----
+       連結傳出去的當下，朋友看得到什麼就直接寫在連結裡（&s=），管理員之後怎麼改都不影響已經傳出去的。
+       內容依序是：第幾代、每個顏色、每位球員各是看得到或看不到；前面三個位元組是檢查碼，少字或改過就當成沒帶。
+       連結沒寫到的（之後才用到的顏色、才加的球員）和沒帶範圍的舊連結，都照雲端的預設：藏過的都藏。 */
+    var scope = null, scopeCode = "", draft = null, preview = false, lensNow = null;
+    function hash2(s){
+      var a = 0xdeadbeef, b = 0x41c6ce57, i, ch;
       for (i = 0; i < s.length; i++){ ch = s.charCodeAt(i); a = Math.imul(a ^ ch, 2654435761); b = Math.imul(b ^ ch, 1597334677); }
       a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
-      return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+      return [a >>> 0, b >>> 0];
     }
+    function allCode(id){ var h = hash2("all:" + id); return h[0].toString(36) + h[1].toString(36); }          // v3.7 以前「看全部」的連結
+    function scramble(id, sum, b){ var h = 0; return b.map(function(x, i){ if (i % 4 === 0) h = hash2("v:" + id + ":" + sum + ":" + i)[0]; return x ^ ((h >>> (i % 4 * 8)) & 255); }); }
+    function sumOf(id, b){ return hash2("s:" + id + ":" + b.join())[0] & 0xffffff; }
+    function packScope(id, s){
+      var b = [s.e & 255, s.all ? 255 : COLORS.reduce(function(n, c, i){ var v = s.c[i]; return n | ((v === undefined ? 0 : v ? 2 : 1) << (i * 2)); }, 0)], sum, bits = 0, n = 0, out = "";
+      if (!s.all) Object.keys(s.p).forEach(function(k){ b.push((Number(k) & 127) | (s.p[k] ? 128 : 0)); });
+      sum = sumOf(id, b);
+      [(sum >> 16) & 255, (sum >> 8) & 255, sum & 255].concat(scramble(id, sum, b)).forEach(function(x){
+        bits = (bits << 8) | x; n += 8;
+        while (n >= 5){ n -= 5; out += ((bits >> n) & 31).toString(32); bits &= (1 << n) - 1; }
+      });
+      return n ? out + ((bits << (5 - n)) & 31).toString(32) : out;
+    }
+    function readScope(id, code){
+      var b = [], bits = 0, n = 0, i, sum, s;
+      if (!/^[0-9a-v]{8,400}$/.test(code || "")) return null;
+      for (i = 0; i < code.length; i++){ bits = (bits << 5) | parseInt(code.charAt(i), 32); n += 5; if (n >= 8){ n -= 8; b.push((bits >> n) & 255); bits &= (1 << n) - 1; } }
+      if (b.length < 5) return null;
+      sum = (b[0] << 16) | (b[1] << 8) | b[2]; b = scramble(id, sum, b.slice(3));
+      if (sumOf(id, b) !== sum) return null;
+      s = { e: b[0], all: b[1] === 255, c: {}, p: {} };
+      if (!s.all){ COLORS.forEach(function(c, i){ var v = (b[1] >> (i * 2)) & 3; if (v) s.c[i] = v === 2 ? 1 : 0; }); b.slice(2).forEach(function(x){ s.p[x & 127] = x >> 7; }); }
+      return s;
+    }
+    // 從網址讀出範圍
+    function scopeIn(text, id){
+      var m = /&s=([0-9a-v]+)/i.exec(text || ""), v = /&v=([0-9a-z]+)/.exec(text || ""), code = m ? m[1].toLowerCase() : "", s = code ? readScope(id, code) : null;
+      if (!s && v && v[1] === allCode(id)){ s = { e: 1, all: true, c: {}, p: {} }; code = packScope(id, s); }
+      return s ? { s: s, code: code } : null;
+    }
+    // 第幾代：存在 v 這個數字裡，只有管理員能改。換一代之後，以前的連結帶的範圍就不算了
+    function epochOf(eff){ return eff && typeof eff.v === "number" ? eff.v : 1; }
+    // 現在的設定：用到的顏色和每位球員，朋友看得到還是看不到
+    function snapshot(all){
+      var eff = effective(), m = isObj(eff.m) ? eff.m : {}, s = { e: epochOf(eff) & 255, all: all === true, c: {}, p: {} }, used = {};
+      Object.keys(m).forEach(function(k){
+        if (!/^20[0-4]\d-(0[1-9]|1[0-2])$/.test(k) || !isObj(m[k])) return;
+        Object.keys(m[k]).forEach(function(d){ if (isObj(m[k][d])) Object.keys(m[k][d]).forEach(function(f){ if (/^t\d{4}$/.test(f)) used[m[k][d][f]] = true; }); });
+      });
+      COLORS.forEach(function(c, i){ if (used[i] || state.colorLabels[i] || hiddenColor(i)) s.c[i] = hiddenColor(i) ? 1 : 0; });
+      Object.keys(full.players).forEach(function(id){ if (!full.players[id].g) s.p[id] = hiddenPlayer(id) ? 1 : 0; });
+      return s;
+    }
+    function bare(c){ return "#b=" + c.h + "/" + c.id; }
+    // 朋友的網址留著範圍，加書籤、轉傳都一樣；管理員自己的不用
+    function hashOf(c){ return bare(c) + (scopeCode && (preview || (role() !== "a" && scope && !scope.all)) ? "&s=" + scopeCode : ""); }
+    function syncUrl(){ try { if (cfg && location.hash !== hashOf(cfg)) history.replaceState(null, "", hashOf(cfg)); } catch (e) { /* 忽略 */ } }
+    // all：看得到全部。管理員傳的固定成現在的設定；朋友轉傳的和他自己看到的一樣（看得到全部的人轉傳出去，只會是一般的）
+    function link(all){
+      var code = role() === "a" && ready ? packScope(cfg.id, snapshot(all)) : scope && !scope.all ? scopeCode : "";
+      return String(location.href).split("#")[0] + bare(cfg) + (code ? "&s=" + code : "");
+    }
+    function setDraft(kind, id, on){
+      if (!draft || !draft.c || !draft.p){ draft = { c: {}, p: {} }; COLORS.forEach(function(c, i){ draft.c[i] = hiddenColor(i) ? 1 : 0; }); Object.keys(full.players).forEach(function(p){ draft.p[p] = hiddenPlayer(p) ? 1 : 0; }); }
+      draft[kind][id] = on ? 1 : 0; ls(key("draft"), JSON.stringify(draft));
+    }
+    // 管理員在自己手機上看朋友看到的畫面
+    function peek(){ if (cfg && ready){ location.hash = bare(cfg).slice(1) + "&s=" + packScope(cfg.id, snapshot(false)); } }
+    function endPreview(){ try { history.replaceState(null, "", bare(cfg)); } catch (e) { /* 忽略 */ } reloadQuiet(); }
     function newId(){
       var abc = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", s = "", b = new Uint8Array(64), i;
       while (s.length < 22){
@@ -2533,6 +2628,7 @@ var Player = (function(){
     // 雲端內容 → 畫面用的資料
     function toState(){
       var eff = effective(), months = {}, set = isObj(eff.set) ? eff.set : {};
+      lensNow = role() === "a" ? draft : scope && scope.e === (epochOf(eff) & 255) ? scope : null;            // 這支手機照哪一份設定藏
       syncShowAll();
       labelsIn(set);
       Object.keys(isObj(eff.m) ? eff.m : {}).forEach(function(k){ if (/^20[0-4]\d-(0[1-9]|1[0-2])$/.test(k)) months[k] = monthView(monthOf(eff, k)); });      // 其他的是球員名單和選票
@@ -2703,7 +2799,7 @@ var Player = (function(){
     }
 
     /* ----- 對外 ----- */
-    function start(c, how){
+    function start(c, how, got){
       cfg = c; tree = null; ready = false; out = {}; sending = null; touched = {}; tries = 0; st = "connecting"; joining = how === "join";
       ls(CLOUD_KEY, JSON.stringify(c));
       var cached = parse(ls(key("tree")), null);
@@ -2711,18 +2807,25 @@ var Player = (function(){
       lock = { "1": true, "0": false }[ls(key("lock"))]; if (lock === undefined) lock = null;
       who = parse(ls(key("role")), null); proved = false; lockAt = 0;
       if (!who || !/^[ae]$/.test(who.r) || !/^\d+$/.test(who.c)) who = null;
+      draft = parse(ls(key("draft")), null); scopeCode = ls(key("scope")) || ""; scope = readScope(c.id, scopeCode); preview = false; lensNow = null;
+      if (!scope && ls(ALL_KEY + ":" + c.id.slice(0, 8)) === "1"){ scope = { e: 1, all: true, c: {}, p: {} }; scopeCode = packScope(c.id, scope); ls(key("scope"), scopeCode); }     // v3.7 以前從「看全部」的連結進來過
+      ls(ALL_KEY + ":" + c.id.slice(0, 8), null);
+      if (got && lock === true && who && who.r === "a"){ preview = true; who = null; scope = got.s; scopeCode = got.code; }      // 管理員在自己手機打開傳出去的連結：顯示朋友看到的樣子，不動自己的設定
+      else if (got){
+        scope = got.s; scopeCode = got.code; ls(key("scope"), scopeCode); lsSet(ALL_KEY, scope.all ? "1" : null);
+        if (!scope.all){ draft = { c: scope.c, p: scope.p }; ls(key("draft"), JSON.stringify(draft)); }                          // 還沒設密碼時大家都像管理員，一打開也要是連結的樣子
+      }
       if (isObj(cached)){ tree = cached; ready = true; toState(); joining = false; }
       else state.months = {};
-      try { if (location.hash !== hashOf(c)) history.replaceState(null, "", hashOf(c)); } catch (e) { /* 忽略 */ }
+      syncUrl();
     }
     // 開頁時：連結裡的代號優先，其次是上次連過的
     function boot(){
-      var c = fromLink(location.hash), saved = parse(ls(CLOUD_KEY), null), how = "";
+      var text = location.hash, c = fromLink(text), saved = parse(ls(CLOUD_KEY), null), how = "";
       if (saved && !(fromLink("#b=" + saved.h + "/" + saved.id))) saved = null;
       if (c){ if (!saved || saved.id !== c.id) how = "join"; }
-      else c = saved || fromLink(DEFAULT_LINK);
-      if (c && wantsAll(c)) lsSet(ALL_KEY + ":" + c.id.slice(0, 8), "1");
-      if (c) start(c, how);
+      else { c = saved || fromLink(DEFAULT_LINK); text = saved ? "" : DEFAULT_LINK; }
+      if (c) start(c, how, scopeIn(text, c.id));
       return !!c;
     }
     // 把這支手機的資料放上去，成為共用的第一份。資料庫有設密碼的話，只有管理員能開新的
@@ -2783,7 +2886,7 @@ var Player = (function(){
       })["catch"](function(){ /* 下次再看 */ });
     }
     function leave(){
-      ls(key("tree"), null); ls(key("out"), null); ls(key("lock"), null); ls(key("role"), null); ls(CLOUD_KEY, null);
+      ["tree", "out", "lock", "role", "scope", "draft"].forEach(function(n){ ls(key(n), null); }); ls(CLOUD_KEY, null);
       close(); cfg = null; st = "off";
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 忽略 */ }
       reloadQuiet();
@@ -2837,15 +2940,15 @@ var Player = (function(){
     // 同一個分頁點了另一個共用連結
     window.addEventListener("hashchange", function(){
       var c = fromLink(location.hash);
-      if (c && (!cfg || c.id !== cfg.id)){ reloadQuiet(); return; }
-      if (c && wantsAll(c)){ lsSet(ALL_KEY + ":" + c.id.slice(0, 8), "1"); try { history.replaceState(null, "", hashOf(cfg)); } catch (e) { /* 忽略 */ } reproject(); }
+      if (c && (!cfg || c.id !== cfg.id || scopeIn(location.hash, c.id))) reloadQuiet();
     });
 
     return {
       on: function(){ return !!cfg; }, ready: function(){ return ready; }, status: function(){ return st; }, pending: pending, syncedAt: function(){ return syncedAt; },
       boot: boot, open: open, fixed: function(){ var d = fromLink(DEFAULT_LINK); return !!(cfg && d && d.id === cfg.id); }, create: create, leave: leave, link: link, dbName: dbName, fromLink: fromLink,
       pushMonth: pushMonth, pushSettings: pushSettings, write: write, refresh: function(){ if (ready) toState(); }, month: function(k){ return ready ? monthOf(effective(), k) : {}; }, id8: function(){ return cfg ? cfg.id.slice(0, 8) : ""; }, loadMonth: loadMonthC,
-      role: role, locked: function(){ return lock; }, login: login, logout: logout, stuck: function(){ return lock ? stuck() : 0; }, dropStuck: dropStuck, checkLock: checkLock, restore: restore
+      role: role, locked: function(){ return lock; }, login: login, logout: logout, stuck: function(){ return lock ? stuck() : 0; }, dropStuck: dropStuck, checkLock: checkLock, restore: restore,
+      lens: function(){ return lensNow; }, given: function(){ return !!(lensNow && lensNow.all); }, setDraft: setDraft, epoch: function(){ return epochOf(effective()); }, preview: function(){ return preview; }, peek: peek, endPreview: endPreview
     };
   })();
 
@@ -2896,6 +2999,10 @@ var Player = (function(){
     el.storeText.textContent = w.text;
   }
   function currentNotices(){
+    if (Cloud.preview()) return [{ id: "preview", tone: "", title: "這是朋友打開連結看到的畫面", body: [], actions: [{ label: "回到管理員", primary: true, run: Cloud.endPreview }] }].concat(noticesNow());
+    return noticesNow();
+  }
+  function noticesNow(){
     if (!Cloud.on()) return currentNoticesLocal().concat(booted && isLoaded() ? funNotices() : []);
     var s = Cloud.status();
     if (s === "denied") return [{ id: "denied", tone: "danger", title: "雲端拒絕存取",
@@ -2905,7 +3012,7 @@ var Player = (function(){
       actions: [role() === "a" ? { label: "放回雲端", primary: true, run: putBack } : { label: "輸入密碼", primary: true, run: openRole }] }];
     if (s === "missing") return [{ id: "missing", tone: "danger", title: "找不到這份共用資料",
       body: ["連結可能不完整，或資料已經被刪掉。請跟傳連結給你的人要一次新的連結。"], actions: [{ label: "改用這支手機自己的資料", run: Cloud.leave }] }];
-    var k = Cloud.stuck(), fun = booted && isLoaded() ? funNotices() : [];
+    var k = Cloud.preview() ? 0 : Cloud.stuck(), fun = booted && isLoaded() ? funNotices() : [];
     return k ? [{ id: "stuck", tone: "", title: k + " 筆修改還沒存",
       body: ["改場次要有密碼，輸入後會自動傳出去。"], actions: [{ label: "輸入密碼", primary: true, run: openRole }, { label: "放棄修改", run: Cloud.dropStuck }] }].concat(fun) : fun;
   }
@@ -2934,9 +3041,15 @@ var Player = (function(){
     el.shareOn.hidden = !on;
     el.shareTitle.textContent = on ? "共用中" : "共用預約表";
     if (on) el.shareState.textContent = cloudLine().text.replace("共用中，", "");
-    el.shareLeave.hidden = Cloud.fixed();
+    el.shareLeave.hidden = Cloud.fixed() || Cloud.preview();
     if (!leaveAsk) el.shareLeave.textContent = "這支手機停止共用";
-    el.shareAll.hidden = !(on && showAll && state.hide.length && can("view"));
+    var boss = on && can("view"), hid = state.hide.map(colorName), open = showAll ? marked.filter(function(i){ return !hiddenColor(i); }).map(colorName) : [];
+    el.shareAll.hidden = !(boss && showAll && state.hide.length);
+    el.sharePeek.hidden = !(boss && Cloud.locked() && Cloud.ready());
+    el.shareFix.hidden = !boss;
+    el.shareFix.classList.toggle("warn", !!open.length);
+    el.shareFix.innerHTML = "";
+    [(showAll && hid.length ? "朋友打開看不到" + hid.join("、") + "。" : open.length ? "注意，朋友打開看得到" + open.join("、") + "。" : "朋友打開就是你現在看到的樣子。"), "傳出去就固定，之後再改也不影響。"].forEach(function(t){ el.shareFix.appendChild(mk("span", null, t)); });       // 一句一段，換行不會切在詞中間
     el.viewOpen.hidden = !can("view");
     el.viewOpen.textContent = "檢視範圍：" + (showAll ? "全部" : "一般");
     el.shareWho.textContent = Cloud.locked() ? "拿到連結的人都能看。改場次、時段、顏色要密碼。" : "拿到連結的人都能看和編輯，不要貼在公開的地方。";
@@ -2964,7 +3077,7 @@ var Player = (function(){
   }
   function beginShare(){
     var v = el.shareUrl.value.trim(), join = Cloud.fromLink(v), h = Cloud.dbName(v);
-    if (join){ location.hash = "b=" + join.h + "/" + join.id; reloadQuiet(); return; }
+    if (join){ location.hash = "b=" + join.h + "/" + join.id + (/&[sv]=[0-9a-z]+/i.exec(v) || [""])[0]; reloadQuiet(); return; }
     if (!v){ shareMsg("先貼上資料庫網址", true); return; }
     if (!h){
       shareMsg(/console\.firebase/.test(v) ? "這是主控台的網址。要貼的是「資料」頁上方那一行，結尾是 firebasedatabase.app" : "網址不對，結尾應該是 firebasedatabase.app 或 firebaseio.com", true);
@@ -3305,7 +3418,7 @@ var Player = (function(){
   // 看全部的時候：一般的場次只列一般畫面也看得到的人，免得投給對方不認識的人
   function voteIds(ym, d){
     var rec = fullMonth(ym)[String(d)], n = tally(ym, d).count;
-    return showAll && state.hide.length && rec && dayView(rec) && !hiddenSlots(rec).length ? crewIds().filter(function(id){ return !player(id).x || n[id] || id === voter(); }) : crewIds();
+    return showAll && state.hide.length && rec && dayView(rec) && !hiddenSlots(rec).length ? crewIds().filter(function(id){ return !hiddenPlayer(id) || n[id] || id === voter(); }) : crewIds();
   }
   function renderVote(){
     var ids = vote.step === "who" ? crewIds() : voteIds(vote.ym, vote.d), a = voter(), t = tally(vote.ym, vote.d), mine = a == null ? undefined : votesOn(vote.ym, vote.d)[a], who = vote.step === "who" || a == null, md = Number(vote.ym.slice(5)) + "/" + vote.d;
@@ -5253,6 +5366,7 @@ var Player = (function(){
     var b = e.target.closest ? e.target.closest(".slot") : null;
     if (!b || !can("edit")) return;
     if (veiled() && !b.classList.contains("on") && hiddenSlots(fullDay(state.editing)).indexOf(b.getAttribute("data-time")) > -1){ setStatus("這個時段不能選"); return; }
+    if (state.activeColor < 0){ setStatus("沒有可以用的顏色"); return; }
     var on = b.classList.toggle("on"), ci = state.activeColor;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     paintColor(b, on ? ci : -1);
@@ -5419,13 +5533,15 @@ var Player = (function(){
   el.shareSend.addEventListener("click", function(){ sendLink(false); });
   el.shareAll.addEventListener("click", function(){ sendLink(true); });
   el.shareCopy.addEventListener("click", function(){ copyText(Cloud.link(), "連結已複製"); });
+  el.sharePeek.addEventListener("click", Cloud.peek);
+  el.viewApply.addEventListener("click", askApply);
   el.shareLeave.addEventListener("click", askLeave);
 
   /* ---------- 檢視範圍 ---------- */
   el.viewOpen.addEventListener("click", function(){ closeSheets(); renderView(); openSheet(el.viewSheet); });
   el.viewSeg.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-view]") : null; if (b) setShowAll(b.getAttribute("data-view") === "1"); });
   el.veilColors.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-hide]") : null, i; if (b){ i = Number(b.getAttribute("data-hide")); setHidden(i, !hiddenColor(i)); } });
-  el.veilCrew.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-veil]") : null, id; if (b){ id = Number(b.getAttribute("data-veil")); setPlayerHidden(id, !(full.players[id] && full.players[id].x)); } });
+  el.veilCrew.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-veil]") : null, id; if (b){ id = Number(b.getAttribute("data-veil")); setPlayerHidden(id, !hiddenPlayer(id)); } });
   document.getElementById("pickNormal").addEventListener("click", function(){ exportAs(false); });
   document.getElementById("pickAll").addEventListener("click", function(){ exportAs(true); });
 
